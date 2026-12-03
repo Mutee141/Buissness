@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — NexaOps{% endblock %}
+{% block page_title %}Profile & Account{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">My Profile & Account</h1>
+            <p class="text-outline text-xs mt-1">Manage your credentials, job position, and security preferences</p>
+        </div>
+        <a href="{% url 'profile_edit' %}"
+            class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+            <span class="material-symbols-outlined text-base">edit</span>
+            <span>Edit Profile</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left Profile Card -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 text-center">
+
+            <!-- Avatar -->
+            <div class="relative inline-block mb-4">
+                {% if request.user.avatar %}
+                <img src="{{ request.user.avatar.url }}" alt="Avatar" class="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-primary/20 shadow-md">
+                {% else %}
+                <div class="w-24 h-24 bg-gradient-to-tr from-primary to-secondary rounded-2xl flex items-center justify-center text-white text-3xl font-extrabold mx-auto shadow-md">
+                    {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper|default:request.user.email|first|upper }}
+                </div>
+                {% endif %}
+            </div>
+
+            <h2 class="text-lg font-bold text-on-surface">
+                {{ request.user.get_full_name|default:request.user.username }}
+            </h2>
+            <p class="text-xs font-medium text-outline mt-0.5">{{ request.user.job_title|default:"Enterprise Team Member" }}</p>
+
+            <div class="mt-6 py-4 border-t border-outline-variant/20 space-y-3.5 text-left text-xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-surface-container-low rounded-xl flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">mail</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-outline">Email Address</p>
+                        <p class="font-semibold text-on-surface truncate">{{ request.user.email }}</p>
+                    </div>
+                </div>
+
+                {% if request.user.phone %}
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-surface-container-low rounded-xl flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">call</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-outline">Phone</p>
+                        <p class="font-semibold text-on-surface truncate">{{ request.user.phone }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-surface-container-low rounded-xl flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">calendar_month</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-outline">Joined NexaOps</p>
+                        <p class="font-semibold text-on-surface">{{ request.user.date_joined|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-surface-container-low rounded-xl flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">shield_person</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-outline">Security Role</p>
+                        <p class="font-semibold text-primary">
+                            {% if request.user.is_superuser %}System Administrator
+                            {% elif request.user.is_staff %}Staff Member
+                            {% else %}Workspace Member{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {% if request.user.bio %}
+            <div class="pt-4 border-t border-outline-variant/20 text-left">
+                <p class="text-[11px] font-bold text-outline uppercase tracking-wider mb-1">About</p>
+                <p class="text-xs text-on-surface-variant leading-relaxed">{{ request.user.bio }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Stats & Settings Links -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 text-center">
+                    <p class="text-2xl font-bold text-primary">{{ request.user.created_tasks.count }}</p>
+                    <p class="text-xs text-outline mt-1 font-medium">Tasks Created</p>
+                </div>
+                <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 text-center">
+                    <p class="text-2xl font-bold text-secondary">{{ request.user.owned_projects.count }}</p>
+                    <p class="text-xs text-outline mt-1 font-medium">Projects Owned</p>
+                </div>
+                <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 text-center">
+                    <p class="text-2xl font-bold text-emerald-700">{{ request.user.organized_meetings.count }}</p>
+                    <p class="text-xs text-outline mt-1 font-medium">Meetings Held</p>
+                </div>
+            </div>
+
+            <!-- Settings Quick Action Cards -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient divide-y divide-outline-variant/20">
+
+                <a href="{% url 'profile_edit' %}" class="flex items-center justify-between p-4 sm:p-5 hover:bg-surface-container-low/40 transition-colors group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-primary-container/40 text-primary rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">badge</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors">Edit Personal Profile</p>
+                            <p class="text-[11px] text-outline">Update display name, role, phone number, and avatar</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+
+                <a href="{% url 'change_password' %}" class="flex items-center justify-between p-4 sm:p-5 hover:bg-surface-container-low/40 transition-colors group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-800 rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">lock_reset</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors">Password & Security</p>
+                            <p class="text-[11px] text-outline">Update your account password and security tokens</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+
+                <a href="{% url 'api_settings' %}" class="flex items-center justify-between p-4 sm:p-5 hover:bg-surface-container-low/40 transition-colors group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl">key</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors">API Access Tokens</p>
+                            <p class="text-[11px] text-outline">Generate REST API tokens for external integrations</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+
+                <a href="{% url 'custom_logout_redirect' %}" class="flex items-center justify-between p-4 sm:p-5 hover:bg-red-50/70 transition-colors group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-red-100 text-red-700 rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-xl text-red-600">logout</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-red-700">Sign Out of NexaOps</p>
+                            <p class="text-[11px] text-red-600/70">Terminate current active session safely</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-red-500 group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+
+            </div>
+
+            <!-- Recent Tasks Asssigned -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+                <div class="px-5 py-4 border-b border-outline-variant/20 flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider">My Assigned Tasks</h3>
+                    <a href="/tasks/" class="text-xs font-semibold text-primary hover:underline">View All</a>
+                </div>
+                <div class="divide-y divide-outline-variant/15 text-xs">
+                    {% for task in request.user.assigned_tasks.all|slice:":5" %}
+                    <div class="flex items-center justify-between p-4 hover:bg-surface-container-low/40 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-2 h-2 rounded-full flex-shrink-0
+                                {% if task.status == 'done' %}bg-emerald-500
+                                {% elif task.status == 'in_progress' %}bg-blue-500
+                                {% else %}bg-amber-400{% endif %}"></span>
+                            <div class="min-w-0">
+                                <a href="{% url 'task_detail' task.pk %}" class="font-semibold text-on-surface hover:text-primary truncate block">
+                                    {{ task.title }}
+                                </a>
+                                <p class="text-[11px] text-outline">{{ task.project.name|default:"General Workspace" }}</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold
+                            {% if task.status == 'done' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                            {% elif task.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {{ task.get_status_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-outline">
+                        <p class="text-xs">No tasks currently assigned to you.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

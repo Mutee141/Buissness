@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}AI Task Generator — NexaOps{% endblock %}
+{% block page_title %}AI Task Generator{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'ai_assistant' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">AI Task Breakdown & Planner</h1>
+            <p class="text-outline text-xs">Transform high-level business goals into sequenced operational tasks</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+        <!-- Input Form -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+            <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2 border-b border-outline-variant/20 pb-3">
+                <span class="material-symbols-outlined text-primary text-base">flag</span>
+                <span>Goal & Operational Scope</span>
+            </h2>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        High-Level Objective <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="goal" required placeholder="e.g. Launch Enterprise Multi-Tenant Billing by Q4"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Context & Constraints</label>
+                    <textarea name="context" rows="4" placeholder="Team size, tech stack, dependencies, deadline constraints…"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none"></textarea>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">auto_awesome</span>
+                    <span>Decompose into Tasks</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Output Card -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-4">
+            <div class="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+                <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-base">checklist</span>
+                    <span>Structured Task Plan</span>
+                </h2>
+                {% if result %}
+                <button onclick="navigator.clipboard.writeText(document.getElementById('task-output').innerText).then(()=>alert('Tasks copied!'))"
+                    class="inline-flex items-center gap-1 border border-outline-variant/40 text-on-surface hover:bg-surface-container-low px-3 py-1 rounded-xl text-[11px] font-semibold transition">
+                    <span class="material-symbols-outlined text-sm">content_copy</span>
+                    <span>Copy</span>
+                </button>
+                {% endif %}
+            </div>
+
+            {% if result %}
+            <div id="task-output" class="bg-surface-container-low/40 rounded-2xl p-4 text-xs text-on-surface-variant leading-relaxed whitespace-pre-wrap font-sans border border-outline-variant/20">
+                {{ result }}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center h-64 text-outline text-center space-y-2">
+                <span class="material-symbols-outlined text-4xl text-outline">playlist_add_check</span>
+                <p class="text-xs font-bold text-on-surface">No tasks generated yet</p>
+                <p class="text-[11px] text-outline max-w-xs">Enter your goal parameters on the left to produce a structured roadmap.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

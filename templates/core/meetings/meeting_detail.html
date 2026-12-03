@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}{{ meeting.title }} — NexaOps{% endblock %}
+{% block page_title %}Meeting Detail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Navigation & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'meeting_list' %}"
+                class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-on-surface">{{ meeting.title }}</h1>
+                <p class="text-outline text-xs">Organized by {{ meeting.organizer.get_full_name|default:meeting.organizer.email }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'meeting_edit' meeting.pk %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">edit</span>
+                <span>Edit Meeting</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Left: Meeting Specs & Notes (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Detail Specs Card -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between border-b border-outline-variant/20 pb-4">
+                    <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-base">info</span>
+                        <span>Meeting Parameters</span>
+                    </h2>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold
+                        {% if meeting.status == 'scheduled' %}bg-primary-container/40 text-primary border border-primary/20
+                        {% elif meeting.status == 'completed' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                        {% else %}bg-red-50 text-red-800 border border-red-200{% endif %}">
+                        {{ meeting.get_status_display }}
+                    </span>
+                </div>
+
+                {% if meeting.description %}
+                <p class="text-xs text-on-surface-variant leading-relaxed">{{ meeting.description }}</p>
+                {% endif %}
+
+                <!-- Meta Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-surface-container-low/40 rounded-2xl p-3.5 border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Date & Time</p>
+                        <p class="font-semibold text-on-surface">{{ meeting.start_time|date:"F d, Y" }}</p>
+                        <p class="text-[11px] text-outline mt-0.5">{{ meeting.start_time|date:"g:i A" }} – {{ meeting.end_time|date:"g:i A" }}</p>
+                    </div>
+
+                    {% if meeting.location %}
+                    <div class="bg-surface-container-low/40 rounded-2xl p-3.5 border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Location</p>
+                        <p class="font-semibold text-on-surface">{{ meeting.location }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if meeting.google_meet_link %}
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                        <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1">Google Meet Call</p>
+                        <a href="{{ meeting.google_meet_link }}" target="_blank"
+                            class="text-xs font-bold text-emerald-800 hover:underline inline-flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-base">video_call</span>
+                            <span>Join Video Call</span>
+                        </a>
+                    </div>
+                    {% elif meeting.meeting_link %}
+                    <div class="bg-surface-container-low/40 rounded-2xl p-3.5 border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Video Link</p>
+                        <a href="{{ meeting.meeting_link }}" target="_blank"
+                            class="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                            <span class="material-symbols-outlined text-base">link</span>
+                            <span>Join Meeting</span>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if is_google_connected %}
+                    <div class="bg-surface-container-low/40 rounded-2xl p-3.5 border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Google Calendar Sync</p>
+                        {% if meeting.sync_status == 'synced' %}
+                        <span class="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-base">check_circle</span> Synced with Google Calendar
+                        </span>
+                        {% elif meeting.sync_status == 'failed' %}
+                        <span class="text-xs font-bold text-red-600 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-base">error</span> Sync Failed
+                        </span>
+                        {% else %}
+                        <span class="text-xs font-bold text-amber-600 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-base animate-spin">sync</span> Syncing...
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Meeting Notes & AI Summary Card -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between border-b border-outline-variant/20 pb-4">
+                    <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-base">notes</span>
+                        <span>Meeting Minutes & Outcomes</span>
+                    </h2>
+                    <button onclick="summarizeMeeting()" id="summarize-btn"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold bg-primary-container/40 text-primary hover:bg-primary-container/70 px-3 py-1.5 rounded-xl transition">
+                        <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                        <span>Generate AI Minutes</span>
+                    </button>
+                </div>
+
+                {% if meeting.notes %}
+                <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/20 text-xs text-on-surface-variant leading-relaxed whitespace-pre-wrap">
+                    {{ meeting.notes }}
+                </div>
+                {% else %}
+                <p class="text-xs text-outline italic">No manual notes documented yet. Use Edit Meeting to attach minutes.</p>
+                {% endif %}
+
+                <!-- AI Summary Output -->
+                <div id="ai-summary" class="hidden p-4 bg-primary-container/20 rounded-2xl border border-primary/20 space-y-2">
+                    <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-base">auto_awesome</span>
+                        <span>Executive AI Summary</span>
+                    </div>
+                    <p id="summary-text" class="text-xs text-on-surface leading-relaxed whitespace-pre-wrap font-medium"></p>
+                </div>
+
+                {% if meeting.ai_summary %}
+                <div class="p-4 bg-primary-container/20 rounded-2xl border border-primary/20 space-y-2">
+                    <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-base">auto_awesome</span>
+                        <span>Saved AI Summary</span>
+                    </div>
+                    <p class="text-xs text-on-surface leading-relaxed whitespace-pre-wrap font-medium">{{ meeting.ai_summary }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Right: Attendees Card (1 Col) -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 space-y-4">
+            <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider border-b border-outline-variant/20 pb-3 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-base">group</span>
+                <span>Attendees ({{ meeting.attendees.count|add:1 }})</span>
+            </h3>
+
+            <div class="space-y-3">
+                <!-- Organizer -->
+                <div class="flex items-center gap-3 p-2.5 bg-primary-container/20 rounded-2xl border border-primary/15">
+                    <div class="w-8 h-8 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                        {{ meeting.organizer.first_name|first|upper }}{{ meeting.organizer.last_name|first|upper|default:meeting.organizer.email|first|upper }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-on-surface truncate">{{ meeting.organizer.get_full_name|default:meeting.organizer.email }}</p>
+                        <p class="text-[10px] font-semibold text-primary">Organizer & Host</p>
+                    </div>
+                </div>
+
+                {% for att in meeting.attendees.all %}
+                <div class="flex items-center gap-3 p-2.5 hover:bg-surface-container-low/40 rounded-2xl transition-colors">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                        {{ att.first_name|first|upper }}{{ att.last_name|first|upper|default:att.email|first|upper }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-on-surface truncate">{{ att.get_full_name|default:att.email }}</p>
+                        <p class="text-[10px] text-outline truncate">{{ att.job_title|default:"Attendee" }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-outline py-2 text-center">No other attendees invited.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function summarizeMeeting() {
+        const btn = document.getElementById('summarize-btn');
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span><span>Analyzing...</span>';
+        btn.disabled = true;
+
+        fetch("{% url 'meeting_summarize' meeting.pk %}", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = '<span class="material-symbols-outlined text-sm">auto_awesome</span><span>Generate AI Minutes</span>';
+            btn.disabled = false;
+            if (data.summary) {
+                document.getElementById('summary-text').textContent = data.summary;
+                document.getElementById('ai-summary').classList.remove('hidden');
+            } else {
+                alert('Error: ' + (data.error || 'Failed to generate summary'));
+            }
+        })
+        .catch(() => {
+            btn.innerHTML = '<span class="material-symbols-outlined text-sm">auto_awesome</span><span>Generate AI Minutes</span>';
+            btn.disabled = false;
+            alert('Network connection error.');
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% block title %}Tasks — NexaOps{% endblock %}
+{% block page_title %}Tasks Backlog{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-9 h-9 rounded-2xl flex items-center justify-center bg-primary-container/40 text-primary shadow-2xs">
+                    <span class="material-symbols-outlined text-lg">checklist</span>
+                </div>
+                <h1 class="text-2xl font-bold text-on-surface">Tasks & Operations Backlog</h1>
+            </div>
+            <p class="text-outline text-xs ml-12">Manage, prioritize, and execute team deliverables with real-time tracking</p>
+        </div>
+        <div class="flex gap-2 flex-wrap items-center">
+            <a href="{% url 'kanban_board' %}"
+                class="inline-flex items-center gap-1.5 border border-outline-variant/40 bg-white text-on-surface-variant hover:bg-surface-container-low px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-2xs">
+                <span class="material-symbols-outlined text-base text-secondary">view_kanban</span>
+                <span>Kanban Board</span>
+            </a>
+            <a href="{% url 'export_tasks_excel' %}"
+                class="inline-flex items-center gap-1.5 border border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                <span class="material-symbols-outlined text-base">table_view</span>
+                <span>Excel</span>
+            </a>
+            <a href="{% url 'export_tasks_pdf' %}"
+                class="inline-flex items-center gap-1.5 border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+                <span>PDF</span>
+            </a>
+            <a href="{% url 'task_create' %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">add_task</span>
+                <span>New Task</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 KPI Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-primary/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Total Tasks</span>
+                <div class="w-8 h-8 rounded-xl bg-primary-container/30 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">assignment</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-on-surface">{{ total }}</p>
+            <p class="text-[11px] text-outline mt-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-primary">layers</span>
+                <span>All lifecycle stages</span>
+            </p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-slate-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">To Do</span>
+                <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">pending_actions</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-slate-700">{{ todo }}</p>
+            <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                {% if total > 0 %}<div class="h-1.5 rounded-full bg-slate-500" style="width:{% widthratio todo total 100 %}%"></div>{% endif %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-blue-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">In Progress</span>
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">autorenew</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-blue-600">{{ in_progress }}</p>
+            <div class="mt-2 w-full bg-blue-50 rounded-full h-1.5 overflow-hidden">
+                {% if total > 0 %}<div class="h-1.5 rounded-full bg-blue-500" style="width:{% widthratio in_progress total 100 %}%"></div>{% endif %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-emerald-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Completed</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-primary">{{ done }}</p>
+            <div class="mt-2 w-full bg-emerald-50 rounded-full h-1.5 overflow-hidden">
+                {% if total > 0 %}<div class="h-1.5 rounded-full bg-primary" style="width:{% widthratio done total 100 %}%"></div>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="text-[11px] font-bold text-outline uppercase tracking-wider mr-1">Status</span>
+            <a href="{% url 'task_list' %}"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if not selected_status %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                All
+            </a>
+            <a href="?status=todo"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'todo' %}bg-slate-700 text-white border-slate-700 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                To Do
+            </a>
+            <a href="?status=in_progress"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'in_progress' %}bg-blue-600 text-white border-blue-600 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                In Progress
+            </a>
+            <a href="?status=review"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'review' %}bg-amber-600 text-white border-amber-600 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Review
+            </a>
+            <a href="?status=done"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'done' %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Done
+            </a>
+
+            <div class="h-4 w-px bg-outline-variant/30 mx-1 hidden sm:block"></div>
+
+            <span class="text-[11px] font-bold text-outline uppercase tracking-wider mr-1 hidden sm:inline">Priority</span>
+            <a href="?priority=critical"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_priority == 'critical' %}bg-red-600 text-white border-red-600 shadow-xs{% else %}border-outline-variant/40 text-red-600 hover:bg-red-50{% endif %}">
+                Critical
+            </a>
+            <a href="?priority=high"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_priority == 'high' %}bg-orange-600 text-white border-orange-600 shadow-xs{% else %}border-outline-variant/40 text-orange-600 hover:bg-orange-50{% endif %}">
+                High
+            </a>
+            <a href="?priority=medium"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_priority == 'medium' %}bg-amber-600 text-white border-amber-600 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Medium
+            </a>
+            <a href="?priority=low"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_priority == 'low' %}bg-slate-600 text-white border-slate-600 shadow-xs{% else %}border-outline-variant/40 text-outline hover:bg-surface-container-low{% endif %}">
+                Low
+            </a>
+        </div>
+
+        {% if selected_status or selected_priority %}
+        <a href="{% url 'task_list' %}"
+            class="text-xs text-outline hover:text-red-600 flex items-center gap-1 font-semibold transition">
+            <span class="material-symbols-outlined text-sm">close</span>
+            <span>Clear Filters</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Task Data Table -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-surface-container-low/60 border-b border-outline-variant/20 text-outline uppercase font-bold text-[10px] tracking-wider">
+                    <tr>
+                        <th class="px-5 py-3.5">Task Title</th>
+                        <th class="px-4 py-3.5 hidden md:table-cell">Project</th>
+                        <th class="px-4 py-3.5 hidden lg:table-cell">Assignee</th>
+                        <th class="px-4 py-3.5">Status</th>
+                        <th class="px-4 py-3.5">Priority</th>
+                        <th class="px-4 py-3.5 hidden lg:table-cell">Due Date</th>
+                        <th class="px-4 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/15">
+                    {% for task in tasks %}
+                    <tr class="hover:bg-surface-container-low/30 transition-colors group">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <a href="{% url 'task_detail' task.pk %}" class="font-bold text-on-surface hover:text-primary transition-colors text-xs">
+                                    {{ task.title }}
+                                </a>
+                                {% if task.comments.count > 0 %}
+                                <span class="inline-flex items-center gap-0.5 text-[10px] text-outline bg-surface-container px-1.5 py-0.5 rounded-md">
+                                    <span class="material-symbols-outlined text-xs">chat_bubble</span>
+                                    <span>{{ task.comments.count }}</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td class="px-4 py-3.5 text-outline hidden md:table-cell">
+                            {% if task.project %}
+                            <a href="{% url 'project_detail' task.project.pk %}" class="inline-flex items-center gap-1 font-semibold text-secondary hover:underline">
+                                <span class="material-symbols-outlined text-sm">folder</span>
+                                <span>{{ task.project.name }}</span>
+                            </a>
+                            {% else %}
+                            <span class="text-outline italic">No project</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-4 py-3.5 hidden lg:table-cell">
+                            {% if task.assigned_to %}
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-secondary text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0">
+                                    {{ task.assigned_to.first_name|first|upper|default:task.assigned_to.email|first|upper }}
+                                </div>
+                                <span class="text-on-surface font-medium truncate">{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}</span>
+                            </div>
+                            {% else %}
+                            <span class="text-outline italic">Unassigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-4 py-3.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold
+                                {% if task.status == 'done' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                                {% elif task.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                                {% elif task.status == 'review' %}bg-amber-50 text-amber-800 border border-amber-200
+                                {% else %}bg-slate-100 text-slate-700 border border-slate-200{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="px-4 py-3.5">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold
+                                {% if task.priority == 'critical' %}text-red-600
+                                {% elif task.priority == 'high' %}text-orange-600
+                                {% elif task.priority == 'medium' %}text-amber-600
+                                {% else %}text-outline{% endif %}">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {% if task.priority == 'critical' %}bg-red-600
+                                    {% elif task.priority == 'high' %}bg-orange-500
+                                    {% elif task.priority == 'medium' %}bg-amber-500
+                                    {% else %}bg-slate-400{% endif %}"></span>
+                                <span>{{ task.get_priority_display }}</span>
+                            </span>
+                        </td>
+
+                        <td class="px-4 py-3.5 text-outline font-mono hidden lg:table-cell">
+                            {% if task.due_date %}
+                            <span class="{% if task.is_overdue and task.status != 'done' %}text-red-600 font-bold{% endif %}">
+                                {{ task.due_date|date:"M d, Y" }}
+                            </span>
+                            {% else %}
+                            <span class="text-outline">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-4 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{% url 'task_detail' task.pk %}" class="w-7 h-7 rounded-lg text-outline hover:text-primary hover:bg-primary-container/30 flex items-center justify-center transition" title="View Details">
+                                    <span class="material-symbols-outlined text-base">visibility</span>
+                                </a>
+                                <a href="{% url 'task_edit' task.pk %}" class="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition" title="Edit">
+                                    <span class="material-symbols-outlined text-base">edit</span>
+                                </a>
+                                <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('Delete this task?');" class="m-0 inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-7 h-7 rounded-lg text-outline hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition" title="Delete">
+                                        <span class="material-symbols-outlined text-base">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-16 text-center text-outline">
+                            <span class="material-symbols-outlined text-4xl mb-2 text-outline">task_alt</span>
+                            <p class="font-bold text-on-surface text-sm">No tasks in this view</p>
+                            <p class="text-xs text-outline mt-1 mb-4">Create your first task or change filter criteria.</p>
+                            <a href="{% url 'task_create' %}" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">
+                                <span class="material-symbols-outlined text-base">add</span>
+                                <span>Create Task</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

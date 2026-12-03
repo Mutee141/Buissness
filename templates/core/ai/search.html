@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}AI Smart Search — NexaOps{% endblock %}
+{% block page_title %}AI Smart Search{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Search Box Header -->
+    <div class="space-y-4">
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Semantic AI Smart Search</h1>
+            <p class="text-outline text-xs mt-0.5">Search across tasks, projects, employees, and uploaded files in plain English</p>
+        </div>
+
+        <form method="get" class="flex gap-3">
+            <div class="flex-1 relative">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-xl">search</span>
+                <input type="text" name="q" value="{{ query }}" autofocus
+                    placeholder='e.g. "critical overdue tasks" or "marketing contracts"'
+                    class="w-full border border-outline-variant/40 bg-white focus:border-primary focus:ring-primary rounded-2xl pl-12 pr-4 py-3.5 text-xs text-on-surface transition shadow-sm">
+            </div>
+            <button type="submit"
+                class="bg-primary hover:bg-primary-hover text-white px-6 py-3.5 rounded-2xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">auto_awesome</span>
+                <span>Search</span>
+            </button>
+        </form>
+
+        <!-- Suggested Queries -->
+        {% if not query %}
+        <div class="pt-2">
+            <p class="text-[11px] font-bold text-outline uppercase tracking-wider mb-2">Suggested Inquiries</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="?q=overdue+high+priority+tasks" class="text-xs bg-white border border-outline-variant/30 hover:border-primary hover:text-primary text-on-surface-variant px-3 py-1.5 rounded-xl transition shadow-2xs">⚡ Overdue High Priority Tasks</a>
+                <a href="?q=active+projects" class="text-xs bg-white border border-outline-variant/30 hover:border-primary hover:text-primary text-on-surface-variant px-3 py-1.5 rounded-xl transition shadow-2xs">📁 Active Projects</a>
+                <a href="?q=completed+tasks" class="text-xs bg-white border border-outline-variant/30 hover:border-primary hover:text-primary text-on-surface-variant px-3 py-1.5 rounded-xl transition shadow-2xs">✅ Completed Tasks</a>
+                <a href="?q=finance+documents" class="text-xs bg-white border border-outline-variant/30 hover:border-primary hover:text-primary text-on-surface-variant px-3 py-1.5 rounded-xl transition shadow-2xs">📄 Finance Documents</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- AI Interpretation Banner -->
+    {% if query %}
+    <div class="flex items-center gap-3 p-3.5 bg-primary-container/25 rounded-2xl border border-primary/20 text-xs text-on-surface">
+        <div class="w-7 h-7 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+            <span class="material-symbols-outlined text-sm">psychology</span>
+        </div>
+        <p class="font-medium text-primary">{{ ai_interpretation }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Search Results -->
+    {% if results %}
+    <div class="space-y-3">
+        {% for result in results %}
+        <a href="{{ result.url }}"
+            class="flex items-center gap-4 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 hover:border-primary transition-all group">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform
+                {% if result.color == 'indigo' %}bg-primary-container/40 text-primary
+                {% elif result.color == 'violet' %}bg-purple-50 text-purple-700
+                {% elif result.color == 'emerald' %}bg-emerald-50 text-emerald-700
+                {% elif result.color == 'amber' %}bg-amber-50 text-amber-700
+                {% else %}bg-surface-container-low text-outline{% endif %}">
+                <i class="fa-solid {{ result.icon }} text-base"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate">
+                    {{ result.title }}
+                </p>
+                <p class="text-[11px] text-outline mt-0.5">{{ result.subtitle }}</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-surface-container text-outline">
+                    {{ result.badge }}
+                </span>
+                <span class="text-[11px] text-outline capitalize">{{ result.type }}</span>
+                <span class="material-symbols-outlined text-outline text-base group-hover:translate-x-1 transition-transform">chevron_right</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% elif query %}
+    <div class="text-center py-16 bg-white rounded-3xl border border-outline-variant/30 text-outline">
+        <span class="material-symbols-outlined text-4xl mb-2 text-outline">search_off</span>
+        <p class="font-bold text-on-surface text-sm">No matching records found</p>
+        <p class="text-xs text-outline mt-1">Try phrasing your search query with different keywords.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

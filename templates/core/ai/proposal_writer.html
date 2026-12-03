@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}AI Proposal Writer — NexaOps{% endblock %}
+{% block page_title %}AI Proposal Writer{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'ai_assistant' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">AI Client Proposal Writer</h1>
+            <p class="text-outline text-xs">Generate comprehensive commercial proposals and statements of work</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+        <!-- Input Form Card -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+            <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2 border-b border-outline-variant/20 pb-3">
+                <span class="material-symbols-outlined text-primary text-base">tune</span>
+                <span>Proposal Specifications</span>
+            </h2>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Based on Project (Optional)</label>
+                    <select name="project"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                        <option value="">No linked project</option>
+                        {% for p in projects %}
+                        <option value="{{ p.pk }}">{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        Client / Enterprise Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="client_name" required placeholder="e.g. Acme Global Logistics Corp"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Budget Estimate</label>
+                        <input type="text" name="budget" placeholder="e.g. $15,000 – $25,000"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Target Duration</label>
+                        <input type="text" name="timeline" placeholder="e.g. 8 weeks"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Scope & Deliverables</label>
+                    <textarea name="notes" rows="3" placeholder="Key milestones, tech stack, SLA, or compliance needs…"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none"></textarea>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">auto_awesome</span>
+                    <span>Generate Proposal</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Output Result Card -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-4">
+            <div class="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+                <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-base">description</span>
+                    <span>Commercial Proposal</span>
+                </h2>
+                {% if result %}
+                <button onclick="navigator.clipboard.writeText(document.getElementById('proposal-output').innerText).then(()=>alert('Proposal copied!'))"
+                    class="inline-flex items-center gap-1 border border-outline-variant/40 text-on-surface hover:bg-surface-container-low px-3 py-1 rounded-xl text-[11px] font-semibold transition">
+                    <span class="material-symbols-outlined text-sm">content_copy</span>
+                    <span>Copy</span>
+                </button>
+                {% endif %}
+            </div>
+
+            {% if result %}
+            <div id="proposal-output" class="bg-surface-container-low/40 rounded-2xl p-4 text-xs text-on-surface-variant leading-relaxed whitespace-pre-wrap font-sans border border-outline-variant/20 max-h-[500px] overflow-y-auto">
+                {{ result }}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center h-64 text-outline text-center space-y-2">
+                <span class="material-symbols-outlined text-4xl text-outline">history_edu</span>
+                <p class="text-xs font-bold text-on-surface">No proposal generated yet</p>
+                <p class="text-[11px] text-outline max-w-xs">Fill in your client and project scope on the left to produce a commercial proposal.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

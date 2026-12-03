@@ -1,0 +1,777 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Operations Dashboard — NexaOps{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block extra_head %}
+<!-- FullCalendar 6 & Chart.js -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+    /* FullCalendar custom styling matching landing page theme */
+    #mini-calendar .fc { font-size: 11px; }
+    #mini-calendar .fc-toolbar-title { font-size: 13px; font-weight: 700; color: #191c1d; }
+    #mini-calendar .fc-button { background: #006d3e; border-color: #006d3e; padding: 2px 8px; font-size: 11px; border-radius: 8px; font-weight: 600; }
+    #mini-calendar .fc-button:hover { background: #00522d; border-color: #00522d; }
+    #mini-calendar .fc-daygrid-day-number { font-size: 11px; color: #3e4a40; font-weight: 500; }
+    #mini-calendar .fc-col-header-cell-cushion { font-size: 10px; color: #6e7a70; font-weight: 600; text-transform: uppercase; }
+    #mini-calendar .fc-daygrid-event { font-size: 9px; padding: 1px 3px; border-radius: 4px; }
+    #mini-calendar .fc-daygrid-day-frame { min-height: 40px; }
+    #mini-calendar .fc-day-today { background: rgba(134, 239, 172, 0.15) !important; }
+
+    #calendarModal { display: none; }
+    #calendarModal.open { display: flex; }
+    #modal-calendar .fc-toolbar-title { font-size: 17px; font-weight: 700; color: #191c1d; }
+    #modal-calendar .fc-button { background: #006d3e; border-color: #006d3e; font-size: 12px; border-radius: 10px; padding: 5px 12px; font-weight: 600; }
+    #modal-calendar .fc-button:hover { background: #00522d; border-color: #00522d; }
+    #modal-calendar .fc-day-today { background: rgba(134, 239, 172, 0.18) !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- ==================== HERO WELCOME BANNER ==================== -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-primary to-secondary p-6 sm:p-8 text-white shadow-ambient-lg">
+        <!-- Decorative Glow Backgrounds -->
+        <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-1/3 -top-12 w-60 h-60 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-primary-fixed border border-white/20 text-xs font-semibold">
+                        <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+                        <span>AI Operations Hub</span>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-xs font-semibold">
+                        <span class="material-symbols-outlined text-sm">verified_user</span>
+                        <span>{{ request.user.get_role_display }}</span>
+                    </div>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Welcome back, {% if request.user.is_cto %}CTO {% elif request.user.is_project_manager %}PM {% elif request.user.is_team_lead %}Lead {% endif %}{{ request.user.first_name|default:request.user.username }}! 👋
+                </h1>
+                <p class="text-sm text-surface-container-high/90 leading-relaxed">
+                    {% if request.user.is_cto %}
+                        <span class="font-bold text-amber-300">Executive Command:</span> Direct oversight of <span class="font-bold text-white">{{ total_tasks }} tasks</span> across <span class="font-bold text-white">{{ total_projects }} projects</span> with <span class="font-bold text-primary-fixed">{{ completion_rate }}%</span> sprint delivery rate. Full authority to create users and assign hierarchy roles.
+                    {% elif request.user.is_project_manager %}
+                        <span class="font-bold text-amber-300">Project Command:</span> Managing <span class="font-bold text-white">{{ total_projects }} projects</span> and <span class="font-bold text-white">{{ total_tasks }} tasks</span> across your Team Leads &amp; squads (<span class="font-bold text-primary-fixed">{{ completion_rate }}%</span> delivery rate).
+                    {% elif request.user.is_team_lead %}
+                        <span class="font-bold text-amber-300">Squad Command:</span> Overseeing <span class="font-bold text-white">{{ total_employees }} team members</span> and <span class="font-bold text-white">{{ total_tasks }} tasks</span> (<span class="font-bold text-primary-fixed">{{ completion_rate }}%</span> completion rate).
+                    {% else %}
+                        You have <span class="font-bold text-white">{{ inprogress_count }} active tasks</span> and <span class="font-bold text-white">{{ meetings_today }} meetings</span> scheduled for today. Overall completion rate is at <span class="font-bold text-primary-fixed">{{ completion_rate }}%</span>.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Quick Hero Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                {% if request.user.is_cto %}
+                <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-xs hover:bg-amber-300 shadow-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-base">person_add</span>
+                    <span>Assign Roles &amp; Users</span>
+                </a>
+                <a href="{% url 'project_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-primary font-bold text-xs hover:bg-surface-container-low shadow-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-base">add_box</span>
+                    <span>New Project</span>
+                </a>
+                {% elif request.user.is_project_manager %}
+                <a href="{% url 'project_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-primary font-bold text-xs hover:bg-surface-container-low shadow-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-base">add_box</span>
+                    <span>New Project</span>
+                </a>
+                <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/25 font-bold text-xs hover:bg-white/25 transition-all">
+                    <span class="material-symbols-outlined text-base">account_tree</span>
+                    <span>Team Hierarchy</span>
+                </a>
+                {% elif request.user.is_team_lead %}
+                <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-primary font-bold text-xs hover:bg-surface-container-low shadow-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-base">groups</span>
+                    <span>My Squad</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'task_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/25 font-bold text-xs hover:bg-white/25 transition-all">
+                    <span class="material-symbols-outlined text-base">add_task</span>
+                    <span>New Task</span>
+                </a>
+                    <span>New Task</span>
+                </a>
+                <a href="{% url 'ai_assistant' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-semibold text-xs border border-white/30 active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-base text-primary-fixed">psychology</span>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5 KPI METRIC CARDS ==================== -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        
+        <!-- Card 1: Projects -->
+        <div class="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-ambient flex flex-col justify-between hover:shadow-ambient-lg transition-all group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-outline uppercase tracking-wider">Total Projects</span>
+                <div class="w-8 h-8 rounded-xl bg-primary-container/40 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-lg">folder_open</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-on-surface">{{ total_projects }}</span>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-xs">trending_up</span> Active
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 2: Team Members -->
+        <div class="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-ambient flex flex-col justify-between hover:shadow-ambient-lg transition-all group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-outline uppercase tracking-wider">Team Members</span>
+                <div class="w-8 h-8 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-lg">group</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-on-surface">{{ total_employees }}</span>
+                <span class="text-[11px] font-semibold text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-xs">verified</span> Staff
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 3: Backlog Tasks -->
+        <div class="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-ambient flex flex-col justify-between hover:shadow-ambient-lg transition-all group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-outline uppercase tracking-wider">To-Do Backlog</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-lg">pending_actions</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-on-surface">{{ todo_count }}</span>
+                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                    Pending
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 4: In Progress -->
+        <div class="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-ambient flex flex-col justify-between hover:shadow-ambient-lg transition-all group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-outline uppercase tracking-wider">In Progress</span>
+                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-lg">autorenew</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-on-surface">{{ inprogress_count }}</span>
+                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                    Running
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 5: Completed Deals & Tasks -->
+        <div class="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-ambient flex flex-col justify-between hover:shadow-ambient-lg transition-all group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-outline uppercase tracking-wider">Completed</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-lg">task_alt</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-on-surface">{{ done_tasks }}</span>
+                <span class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                    {{ completion_rate }}% Rate
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    {% if request.user.is_lead_or_above %}
+    <!-- ==================== ORGANIZATIONAL HIERARCHY & AUTHORITY CHAIN ==================== -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                    Enterprise Role Architecture
+                </span>
+                <h2 class="text-lg font-extrabold text-slate-900">Organizational Hierarchy &amp; Authority Chain</h2>
+                <p class="text-xs text-slate-500">Top-down strategic command and role-based execution from CTO to atomic tasks.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="{% url 'employee_list' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                    <span class="material-symbols-outlined text-base">group</span>
+                    <span>Workforce Directory</span>
+                </a>
+                {% if request.user.is_cto %}
+                <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition">
+                    <span class="material-symbols-outlined text-base">person_add</span>
+                    <span>+ Add Role Member</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- TIER 1: CTO -->
+            <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">TIER 1</span>
+                        <span class="text-xs font-bold text-emerald-700">{{ cto_count }} Active</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">CTO (Executive)</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Strategy, OKRs, SOC-2 &amp; Architecture Governance</p>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-emerald-100 text-[11px] font-semibold">
+                    <span class="text-emerald-700">Executive Lead</span>
+                    {% if request.user.is_cto %}<a href="{% url 'hierarchy_management' %}" class="text-emerald-700 hover:underline">+ Add</a>{% endif %}
+                </div>
+            </div>
+
+            <!-- TIER 2: Project Manager -->
+            <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/30 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">TIER 2</span>
+                        <span class="text-xs font-bold text-sky-700">{{ pm_count }} Active</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Project Manager</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Sprints, Gantt Roadmaps, Milestones &amp; Allocation</p>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-sky-100 text-[11px] font-semibold">
+                    <a href="{% url 'project_list' %}" class="text-sky-700 hover:underline">Projects →</a>
+                    {% if request.user.is_cto %}<a href="{% url 'hierarchy_management' %}" class="text-sky-700 hover:underline">+ Assign PM</a>{% endif %}
+                </div>
+            </div>
+
+            <!-- TIER 3: Team Lead -->
+            <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/30 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">TIER 3</span>
+                        <span class="text-xs font-bold text-amber-700">{{ tl_count }} Active</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Team Lead</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Squad Mentorship, PR Standards &amp; Blocker Clearance</p>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-amber-100 text-[11px] font-semibold">
+                    <span class="text-amber-700">Squad Quality Gate</span>
+                    {% if request.user.is_cto %}<a href="{% url 'hierarchy_management' %}" class="text-amber-700 hover:underline">+ Assign Lead</a>{% endif %}
+                </div>
+            </div>
+
+            <!-- TIER 4: Employees -->
+            <div class="rounded-2xl border-2 border-teal-200 bg-teal-50/30 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[10px] font-bold">TIER 4</span>
+                        <span class="text-xs font-bold text-teal-700">{{ emp_count }} Active</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Employees</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Feature Execution, Daily Workflows &amp; Time Logging</p>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-teal-100 text-[11px] font-semibold">
+                    <span class="text-teal-700">Contributors</span>
+                    {% if request.user.is_cto %}<a href="{% url 'hierarchy_management' %}" class="text-teal-700 hover:underline">+ Add Eng</a>{% endif %}
+                </div>
+            </div>
+
+            <!-- TIER 5: Projects & Tasks -->
+            <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-bold">TIER 5</span>
+                        <span class="text-xs font-bold text-indigo-700">{{ total_tasks }} Tasks</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">Projects &amp; Tasks</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Kanban Boards, AI Subtasks &amp; Audit Log Records</p>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-indigo-100 text-[11px] font-semibold">
+                    <a href="{% url 'kanban_board' %}" class="text-indigo-700 hover:underline">Kanban →</a>
+                    <a href="{% url 'task_create' %}" class="text-indigo-700 hover:underline">+ New Task</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if request.user.is_cto %}
+    <!-- ==================== COMPANY WORKFORCE DIRECTORY (CTO / FULL ADMIN) ==================== -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900">Company Workforce Directory (All Roles)</h2>
+                <p class="text-xs text-slate-500">Live directory of all CTOs, Project Managers, Team Leads, and Employees currently in the company.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                    {{ company_workforce.count }} Total Members
+                </span>
+                <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                    <span class="material-symbols-outlined text-sm">manage_accounts</span>
+                    <span>Manage Roles</span>
+                </a>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider">
+                    <tr>
+                        <th class="px-6 py-3 text-left font-bold">Full Name</th>
+                        <th class="px-6 py-3 text-left font-bold">Email</th>
+                        <th class="px-6 py-3 text-left font-bold">Role</th>
+                        <th class="px-6 py-3 text-left font-bold">Phone</th>
+                        <th class="px-6 py-3 text-left font-bold">Reports To</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for member in company_workforce %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-6 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">
+                                    {{ member.get_full_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-slate-900">{{ member.get_full_name }}</div>
+                                    {% if member.job_title %}
+                                    <div class="text-[11px] text-slate-500">{{ member.job_title }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-600 text-xs">{{ member.email }}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold
+                                {% if member.is_cto %}bg-emerald-100 text-emerald-800
+                                {% elif member.is_project_manager %}bg-sky-100 text-sky-800
+                                {% elif member.is_team_lead %}bg-amber-100 text-amber-800
+                                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ member.get_role_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-600 text-xs">{{ member.phone|default:"—" }}</td>
+                        <td class="px-6 py-3.5 text-slate-600 text-xs">
+                            {% if member.reports_to %}
+                                <span class="font-medium text-slate-800">{{ member.reports_to.get_full_name }}</span>
+                            {% else %}
+                                <span class="text-slate-400">— Top Level —</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-6 text-center text-slate-500 text-xs">No workforce members found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==================== MAIN CHARTS & GAUGES ROW ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Operations & Task Activity Chart (2 Columns) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-outline-variant/30 shadow-ambient flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-outline-variant/20 gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-on-surface">Task Flow & Weekly Velocity</h2>
+                    <p class="text-xs text-outline">Created vs Completed tasks across the last 7 days</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs text-outline font-medium">
+                        <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Created
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-xs text-outline font-medium ml-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Completed
+                    </span>
+                    <a href="/tasks/" class="text-xs font-semibold text-primary hover:underline ml-3">View Board →</a>
+                </div>
+            </div>
+
+            <!-- Chart.js Container -->
+            <div class="mt-4 relative h-64 w-full">
+                <canvas id="weeklyActivityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Right: Goal Completion & Plan Card (1 Column) -->
+        <div class="bg-white rounded-3xl p-6 border border-outline-variant/30 shadow-ambient flex flex-col justify-between space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+                <h2 class="text-base font-bold text-on-surface">Operations Goal</h2>
+                <span class="text-xs font-semibold text-primary bg-primary-container/40 px-2.5 py-1 rounded-full">
+                    {{ sub.get_plan_display|default:"Pro" }} Plan
+                </span>
+            </div>
+
+            <!-- Progress Ring / Metric -->
+            <div class="flex flex-col items-center justify-center py-2">
+                <div class="relative w-36 h-36 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-surface-container" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="text-primary transition-all duration-1000 ease-out" stroke-dasharray="{{ completion_rate|default:0 }}, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    </svg>
+                    <div class="absolute flex flex-col items-center justify-center">
+                        <span class="text-3xl font-extrabold text-on-surface">{{ completion_rate|default:0 }}%</span>
+                        <span class="text-[10px] font-semibold text-outline uppercase tracking-wider">Completed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plan Limits & Usage Bars -->
+            <div class="space-y-3 pt-2 border-t border-outline-variant/20">
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-on-surface-variant">Tasks Done</span>
+                        <span class="text-on-surface">{{ done_tasks }} / {{ total_tasks|default:1 }}</span>
+                    </div>
+                    <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                        <div class="bg-primary h-full rounded-full transition-all" style="width: {{ completion_rate|default:0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-on-surface-variant">Active Projects</span>
+                        <span class="text-on-surface">{{ total_projects }} / {{ limits.max_projects|default:"∞" }}</span>
+                    </div>
+                    <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                        <div class="bg-secondary h-full rounded-full transition-all" style="width: {% if limits.max_projects %}{% widthratio total_projects limits.max_projects 100 %}{% else %}40{% endif %}%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{% url 'billing_dashboard' %}" class="w-full py-2.5 text-center text-xs font-bold text-on-surface bg-surface-container-low hover:bg-surface-container-high rounded-xl border border-outline-variant/40 transition-colors block">
+                Manage Subscription & Billing
+            </a>
+        </div>
+
+    </div>
+
+    <!-- ==================== PROJECTS SUMMARY & CALENDAR ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Project Summary Table (2 Columns) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-outline-variant/30 shadow-ambient">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-outline-variant/20">
+                <div>
+                    <h2 class="text-base font-bold text-on-surface">Active Projects Summary</h2>
+                    <p class="text-xs text-outline">Real-time status and task completion progress</p>
+                </div>
+                <a href="{% url 'project_list' %}" class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                    <span>All Projects</span>
+                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+            </div>
+
+            {% if projects_summary %}
+            <div class="space-y-3.5">
+                {% for p in projects_summary %}
+                {% widthratio p.done_tasks_count p.total_tasks_count 100 as p_pct %}
+                <div class="p-3.5 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low/60 border border-outline-variant/25 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-primary-container/40 text-primary flex items-center justify-center flex-shrink-0 font-bold text-sm">
+                            <span class="material-symbols-outlined text-lg">folder</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <a href="{% url 'project_detail' p.pk %}" class="text-sm font-bold text-on-surface hover:text-primary transition-colors truncate block">
+                                {{ p.name }}
+                            </a>
+                            <p class="text-xs text-outline truncate">Owner: {{ p.owner.get_full_name|default:p.owner.username }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full sm:w-48 flex flex-col gap-1">
+                        <div class="flex justify-between text-[11px] font-semibold text-outline">
+                            <span>{{ p.done_tasks_count }}/{{ p.total_tasks_count }} tasks</span>
+                            <span class="text-on-surface font-bold">{{ p_pct|default:0 }}%</span>
+                        </div>
+                        <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                            <div class="h-full rounded-full transition-all {% if p_pct >= 80 %}bg-emerald-600{% elif p_pct >= 40 %}bg-primary{% else %}bg-amber-500{% endif %}" style="width: {{ p_pct|default:0 }}%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Status Pill -->
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+                            {% if p.status == 'active' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                            {% elif p.status == 'completed' %}bg-blue-50 text-blue-800 border border-blue-200
+                            {% elif p.status == 'on_hold' %}bg-amber-50 text-amber-800 border border-amber-200
+                            {% else %}bg-gray-100 text-gray-700 border border-gray-200{% endif %}">
+                            {{ p.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-outline">
+                <span class="material-symbols-outlined text-4xl text-outline mb-2">folder_off</span>
+                <p class="text-sm font-medium">No projects found.</p>
+                <a href="{% url 'project_create' %}" class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+                    + Create your first project
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Mini Calendar & Upcoming Schedule (1 Column) -->
+        <div class="bg-white rounded-3xl p-6 border border-outline-variant/30 shadow-ambient flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline-variant/20">
+                    <h2 class="text-base font-bold text-on-surface">Schedule</h2>
+                    <button id="openCalendarModal" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-primary bg-primary-container/40 hover:bg-primary-container/60 transition-colors">
+                        <span class="material-symbols-outlined text-sm">fullscreen</span>
+                        <span>Expand</span>
+                    </button>
+                </div>
+
+                <!-- Calendar Widget -->
+                <div id="mini-calendar" class="mb-4"></div>
+
+                <!-- Upcoming list -->
+                <div class="space-y-2">
+                    <h3 class="text-[11px] font-bold text-outline uppercase tracking-wider">Upcoming Deadlines & Meetings</h3>
+                    <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        {% for item in upcoming_events %}
+                        <a href="{{ item.url }}" class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low/50 hover:bg-surface-container-low transition-colors group">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="material-symbols-outlined text-base {% if item.type == 'meeting' %}text-secondary{% else %}text-primary{% endif %}">
+                                    {% if item.type == 'meeting' %}videocam{% else %}check_circle{% endif %}
+                                </span>
+                                <span class="text-xs font-medium text-on-surface truncate group-hover:text-primary transition-colors">{{ item.title }}</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-outline flex-shrink-0 ml-2">{{ item.date|date:"M d" }}</span>
+                        </a>
+                        {% empty %}
+                        <p class="text-xs text-outline text-center py-4">No upcoming events this week.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== RECENT TASKS & ACTIVITY TIMELINE ==================== -->
+    <div class="bg-white rounded-3xl p-6 border border-outline-variant/30 shadow-ambient">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-outline-variant/20">
+            <div>
+                <h2 class="text-base font-bold text-on-surface">Recent Task Activity</h2>
+                <p class="text-xs text-outline">Latest operational updates across your workspace</p>
+            </div>
+            <a href="/tasks/" class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                <span>Go to Tasks Board</span>
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="text-outline uppercase tracking-wider font-bold border-b border-outline-variant/20">
+                        <th class="pb-3 px-3">Task</th>
+                        <th class="pb-3 px-3">Project</th>
+                        <th class="pb-3 px-3">Assigned To</th>
+                        <th class="pb-3 px-3">Due Date</th>
+                        <th class="pb-3 px-3">Priority</th>
+                        <th class="pb-3 px-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/15">
+                    {% for t in recent_tasks %}
+                    <tr class="hover:bg-surface-container-low/40 transition-colors">
+                        <td class="py-3 px-3">
+                            <a href="{% url 'task_detail' t.pk %}" class="font-semibold text-on-surface hover:text-primary transition-colors flex items-center gap-2">
+                                <span class="material-symbols-outlined text-base text-primary">task_alt</span>
+                                <span>{{ t.title }}</span>
+                            </a>
+                        </td>
+                        <td class="py-3 px-3 text-on-surface-variant font-medium">{{ t.project.name|default:"—" }}</td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-1.5">
+                                <div class="w-5 h-5 rounded-full bg-secondary-container text-secondary text-[10px] font-bold flex items-center justify-center">
+                                    {{ t.assigned_to.first_name|first|default:t.assigned_to.username|first|default:"?" }}
+                                </div>
+                                <span class="text-on-surface-variant">{{ t.assigned_to.get_full_name|default:t.assigned_to.username|default:"Unassigned" }}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-outline">{{ t.due_date|date:"M d, Y"|default:"—" }}</td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold
+                                {% if t.priority == 'critical' %}bg-red-100 text-red-800
+                                {% elif t.priority == 'high' %}bg-amber-100 text-amber-800
+                                {% elif t.priority == 'medium' %}bg-blue-100 text-blue-800
+                                {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ t.get_priority_display }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold
+                                {% if t.status == 'done' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                                {% elif t.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                                {% elif t.status == 'review' %}bg-amber-50 text-amber-800 border border-amber-200
+                                {% else %}bg-gray-100 text-gray-700 border border-gray-200{% endif %}">
+                                {{ t.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-outline">No task activities recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== FULL CALENDAR MODAL ==================== -->
+<div id="calendarModal" class="fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-xs p-4 sm:p-6 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto p-6 border border-outline-variant/30 animate-scale-up">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-outline-variant/30">
+            <div>
+                <h2 class="text-xl font-bold text-on-surface">Operations Calendar</h2>
+                <p class="text-xs text-outline">All company deadlines, sprints, and scheduled meetings</p>
+            </div>
+            <button id="closeCalendarModal" class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+        <div id="modal-calendar"></div>
+    </div>
+</div>
+
+{{ events|json_script:'calendar-events' }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // ---------------- Chart.js: Weekly Activity ----------------
+    const chartCtx = document.getElementById('weeklyActivityChart');
+    if (chartCtx) {
+        const weeklyData = {{ weekly_chart_json|safe }};
+        new Chart(chartCtx, {
+            type: 'bar',
+            data: {
+                labels: weeklyData.labels,
+                datasets: [
+                    {
+                        label: 'Tasks Created',
+                        data: weeklyData.created,
+                        backgroundColor: 'rgba(57, 100, 119, 0.4)',
+                        borderColor: '#396477',
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                    },
+                    {
+                        label: 'Tasks Completed',
+                        data: weeklyData.completed,
+                        backgroundColor: 'rgba(0, 109, 62, 0.85)',
+                        borderColor: '#006d3e',
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#191c1d',
+                        titleFont: { family: 'Inter', size: 12 },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        padding: 10,
+                        cornerRadius: 8,
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Inter', size: 11 }, color: '#6e7a70' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(225, 227, 228, 0.5)', drawBorder: false },
+                        ticks: { stepSize: 1, font: { family: 'Inter', size: 11 }, color: '#6e7a70' }
+                    }
+                }
+            }
+        });
+    }
+
+    // ---------------- FullCalendar Integration ----------------
+    const eventsEl = document.getElementById('calendar-events');
+    const events = eventsEl ? JSON.parse(eventsEl.textContent) : [];
+
+    // Mini Calendar
+    const miniEl = document.getElementById('mini-calendar');
+    if (miniEl) {
+        const miniCal = new FullCalendar.Calendar(miniEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: { left: 'prev,next', center: 'title', right: '' },
+            events: events,
+            height: 260,
+            dayMaxEventRows: 1,
+            eventDisplay: 'block',
+            eventClick: function (info) {
+                if (info.event.url) { info.jsEvent.preventDefault(); window.location.href = info.event.url; }
+            }
+        });
+        miniCal.render();
+    }
+
+    // Full Calendar Modal
+    const modal = document.getElementById('calendarModal');
+    const modalEl = document.getElementById('modal-calendar');
+    let modalCal = null;
+
+    document.getElementById('openCalendarModal')?.addEventListener('click', function () {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (!modalCal) {
+            modalCal = new FullCalendar.Calendar(modalEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listWeek' },
+                events: events,
+                height: 600,
+                eventDisplay: 'block',
+                eventClick: function (info) {
+                    if (info.event.url) { info.jsEvent.preventDefault(); window.location.href = info.event.url; }
+                }
+            });
+            modalCal.render();
+        } else {
+            modalCal.updateSize();
+        }
+    });
+
+    document.getElementById('closeCalendarModal')?.addEventListener('click', function () {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    });
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    });
+});
+</script>
+{% endblock %}

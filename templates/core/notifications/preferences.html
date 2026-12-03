@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Notification Preferences — NexaOps{% endblock %}
+{% block page_title %}Notification Preferences{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'notification_list' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Notification Preferences</h1>
+            <p class="text-outline text-xs">Configure alerts, delivery channels, and event subscriptions</p>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- In-App Notifications -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+            <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-4">
+                <div class="w-9 h-9 bg-primary-container/40 text-primary rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-lg">notifications</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-xs text-on-surface uppercase tracking-wider">In-App Notification Feed</h2>
+                    <p class="text-[11px] text-outline">Real-time alerts displayed in the navigation top bell</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary text-base">assignment_ind</span>
+                        <span class="text-xs font-semibold text-on-surface">Task assigned to me</span>
+                    </div>
+                    <input type="checkbox" name="task_assigned" {% if prefs.task_assigned %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-amber-600 text-base">alarm</span>
+                        <span class="text-xs font-semibold text-on-surface">Task due date approaching</span>
+                    </div>
+                    <input type="checkbox" name="task_due" {% if prefs.task_due %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-emerald-600 text-base">task_alt</span>
+                        <span class="text-xs font-semibold text-on-surface">Task marked completed</span>
+                    </div>
+                    <input type="checkbox" name="task_completed" {% if prefs.task_completed %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary text-base">corporate_fare</span>
+                        <span class="text-xs font-semibold text-on-surface">Project lifecycle updates</span>
+                    </div>
+                    <input type="checkbox" name="project_update" {% if prefs.project_update %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-amber-600 text-base">event</span>
+                        <span class="text-xs font-semibold text-on-surface">Upcoming meeting reminders</span>
+                    </div>
+                    <input type="checkbox" name="meeting_reminder" {% if prefs.meeting_reminder %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary text-base">video_call</span>
+                        <span class="text-xs font-semibold text-on-surface">New meeting scheduled</span>
+                    </div>
+                    <input type="checkbox" name="meeting_created" {% if prefs.meeting_created %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary text-base">cloud_upload</span>
+                        <span class="text-xs font-semibold text-on-surface">New document uploads</span>
+                    </div>
+                    <input type="checkbox" name="document_upload" {% if prefs.document_upload %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+            </div>
+        </div>
+
+        <!-- Email Notifications -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+            <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-4">
+                <div class="w-9 h-9 bg-secondary-container/50 text-secondary rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-lg">mail</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-xs text-on-surface uppercase tracking-wider">Email Digest & Alerts</h2>
+                    <p class="text-[11px] text-outline">Delivered directly to {{ request.user.email }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div>
+                        <p class="text-xs font-semibold text-on-surface">Task assignment emails</p>
+                        <p class="text-[11px] text-outline">Send email immediately upon new task allocation</p>
+                    </div>
+                    <input type="checkbox" name="email_task_assigned" {% if prefs.email_task_assigned %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div>
+                        <p class="text-xs font-semibold text-on-surface">Upcoming deadline digest</p>
+                        <p class="text-[11px] text-outline">24-hour reminder before task due date</p>
+                    </div>
+                    <input type="checkbox" name="email_task_due" {% if prefs.email_task_due %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container-low/40 border border-outline-variant/15 cursor-pointer transition-colors">
+                    <div>
+                        <p class="text-xs font-semibold text-on-surface">Calendar meeting reminder</p>
+                        <p class="text-[11px] text-outline">15-minute briefing before video sync starts</p>
+                    </div>
+                    <input type="checkbox" name="email_meeting_reminder" {% if prefs.email_meeting_reminder %}checked{% endif %}
+                        class="rounded text-primary focus:ring-primary h-4 w-4">
+                </label>
+            </div>
+        </div>
+
+        <button type="submit"
+            class="w-full bg-primary hover:bg-primary-hover text-white py-3 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">save</span>
+            <span>Save Notification Preferences</span>
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — NexaOps{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-on-surface">Analytics & Intelligence</h1>
+        <p class="text-outline text-xs mt-1">Real-time performance metrics and predictive operations analysis</p>
+    </div>
+    <button onclick="generateAIReport()"
+        class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+        <span class="material-symbols-outlined text-base">auto_awesome</span>
+        <span>Generate AI Executive Report</span>
+    </button>
+</div>
+
+<!-- AI Report Modal -->
+<div id="ai-report-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-outline-variant/30">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-primary-container/40 text-primary rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">psychology</span>
+                </div>
+                <div>
+                    <p class="font-bold text-sm text-on-surface" id="report-title">AI Operations Intelligence Report</p>
+                    <p class="text-[11px] text-outline">Generated dynamically by NexaOps Core</p>
+                </div>
+            </div>
+            <button onclick="closeModal()" class="text-outline hover:text-on-surface p-1.5 hover:bg-surface-container-low rounded-xl transition-colors">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6">
+            <div id="report-loading" class="text-center py-12">
+                <div class="w-10 h-10 border-4 border-surface-container border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-outline text-xs font-medium">AI is synthesizing workspace telemetry and business data...</p>
+            </div>
+            <div id="report-content" class="hidden prose prose-sm max-w-none">
+                <pre id="report-text" class="whitespace-pre-wrap text-xs text-on-surface leading-relaxed font-sans bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/30"></pre>
+            </div>
+        </div>
+        <div class="px-6 py-4 border-t border-outline-variant/30 flex gap-3">
+            <button onclick="copyReport()"
+                class="flex-1 border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                Copy Report
+            </button>
+            <button onclick="closeModal()"
+                class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition">
+                Done
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards Row 1 -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 col-span-1">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 font-medium">Completion Rate</p>
+            <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-chart-pie text-green-600 text-xs"></i>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900">{{ completion_rate }}%</p>
+        <div class="w-full bg-gray-100 rounded-full h-1.5 mt-2">
+            <div class="bg-green-500 h-1.5 rounded-full transition-all" style="width:{{ completion_rate }}%"></div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 font-medium">Total Tasks</p>
+            <div class="w-8 h-8 bg-indigo-50 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-list-check text-gray-700 text-xs"></i>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900">{{ total_tasks }}</p>
+        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-check"></i> {{ completed_tasks }} done</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 font-medium">Overdue Tasks</p>
+            <div class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-clock text-red-500 text-xs"></i>
+            </div>
+        </div>
+        <p class="text-3xl font-bold {% if overdue_tasks > 0 %}text-red-500{% else %}text-gray-900{% endif %}">{{ overdue_tasks }}</p>
+        <p class="text-xs text-gray-400 mt-1">Need attention</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 font-medium">Active Projects</p>
+            <div class="w-8 h-8 bg-violet-50 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-diagram-project text-violet-600 text-xs"></i>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900">{{ active_projects }}</p>
+        <p class="text-xs text-gray-400 mt-1">{{ completed_projects }} completed</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 font-medium">Active Staff</p>
+            <div class="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-users text-emerald-600 text-xs"></i>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900">{{ active_employees }}</p>
+        <p class="text-xs text-gray-400 mt-1">of {{ total_employees }} total</p>
+    </div>
+
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+    <!-- Weekly tasks line chart -->
+    <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="font-semibold text-gray-800">Task Activity</h3>
+                <p class="text-xs text-gray-400">Last 7 days — created vs completed</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1"><span
+                        class="w-3 h-1 bg-indigo-500 rounded inline-block"></span>Created</span>
+                <span class="flex items-center gap-1"><span
+                        class="w-3 h-1 bg-green-500 rounded inline-block"></span>Completed</span>
+            </div>
+        </div>
+        <canvas id="weeklyChart" height="100"></canvas>
+    </div>
+
+    <!-- Task status donut -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+        <div class="mb-4">
+            <h3 class="font-semibold text-gray-800">Task Status</h3>
+            <p class="text-xs text-gray-400">Distribution by status</p>
+        </div>
+        <canvas id="statusChart" height="180"></canvas>
+        <div class="mt-3 space-y-1.5">
+            <div class="flex justify-between text-xs"><span class="text-gray-500 flex items-center gap-1"><span
+                        class="w-2 h-2 bg-gray-400 rounded-full inline-block"></span>To Do</span><span
+                    class="font-medium">{{ task_status_json|slice:"36:38" }}</span></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Charts Row 2 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
+    <!-- Monthly completion bar chart -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+        <div class="mb-4">
+            <h3 class="font-semibold text-gray-800">Monthly Completions</h3>
+            <p class="text-xs text-gray-400">Tasks completed per month</p>
+        </div>
+        <canvas id="monthlyChart" height="120"></canvas>
+    </div>
+
+    <!-- Priority distribution -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+        <div class="mb-4">
+            <h3 class="font-semibold text-gray-800">Task Priority Breakdown</h3>
+            <p class="text-xs text-gray-400">Distribution by priority level</p>
+        </div>
+        <canvas id="priorityChart" height="120"></canvas>
+    </div>
+
+</div>
+
+<!-- Bottom row: Top performers + Project health + Recent activity -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Top Performers -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-800">Top Performers</h3>
+            <p class="text-xs text-gray-400 mt-0.5">By tasks completed</p>
+        </div>
+        <div class="p-4 space-y-3">
+            {% for user in top_performers %}
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-7 h-7 rounded-full bg-indigo-100 text-gray-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                    {{ forloop.counter }}
+                </div>
+                <div
+                    class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-800 truncate">{{ user.get_full_name|default:user.email }}
+                    </p>
+                    <div class="w-full bg-gray-100 rounded-full h-1 mt-1">
+                        <div class="bg-indigo-500 h-1 rounded-full"
+                            style="width: {% if user.total > 0 %}{{ user.completed|floatformat:0 }}0{% else %}0{% endif %}%">
+                        </div>
+                    </div>
+                </div>
+                <span class="text-sm font-bold text-gray-700 flex-shrink-0">{{ user.completed }}</span>
+            </div>
+            {% empty %}
+            <div class="text-center py-6 text-gray-300">
+                <i class="fa-solid fa-trophy text-2xl mb-2 block"></i>
+                <p class="text-sm">No data yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Project Health -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-800">Project Health</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Task completion per project</p>
+        </div>
+        <div class="divide-y divide-gray-50">
+            {% for project in projects %}
+            <div class="px-5 py-3">
+                <div class="flex items-center justify-between mb-1.5">
+                    <p class="text-sm font-medium text-gray-800 truncate flex-1 mr-2">{{ project.name }}</p>
+                    <span class="text-xs px-2 py-0.5 rounded-full flex-shrink-0
+                        {% if project.status == 'active' %}bg-blue-100 text-blue-700
+                        {% elif project.status == 'completed' %}bg-green-100 text-green-700
+                        {% else %}bg-gray-100 text-gray-500{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 bg-gray-100 rounded-full h-1.5">
+                        {% if project.total_tasks > 0 %}
+                        {% widthratio project.done_tasks project.total_tasks 100 as pct %}
+                        <div class="bg-indigo-500 h-1.5 rounded-full" style="width:{{ pct }}%"></div>
+                        {% else %}
+                        <div class="bg-gray-200 h-1.5 rounded-full" style="width:0%"></div>
+                        {% endif %}
+                    </div>
+                    <span class="text-xs text-gray-400 flex-shrink-0">
+                        {{ project.done_tasks }}/{{ project.total_tasks }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-5 py-8 text-center text-gray-300">
+                <i class="fa-solid fa-diagram-project text-2xl mb-2 block"></i>
+                <p class="text-sm">No projects yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-800">Recent Activity</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Latest task updates</p>
+        </div>
+        <div class="divide-y divide-gray-50">
+            {% for task in recent_tasks %}
+            <div class="flex items-start gap-3 px-5 py-3">
+                <div class="w-2 h-2 rounded-full flex-shrink-0 mt-1.5
+                    {% if task.status == 'done' %}bg-green-500
+                    {% elif task.status == 'in_progress' %}bg-blue-500
+                    {% elif task.status == 'review' %}bg-amber-500
+                    {% else %}bg-gray-300{% endif %}">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-gray-800 truncate">{{ task.title }}</p>
+                    <p class="text-xs text-gray-400">
+                        {{ task.assigned_to.get_full_name|default:"Unassigned" }} ·
+                        <span
+                            class="{% if task.status == 'done' %}text-green-600{% elif task.status == 'in_progress' %}text-blue-600{% else %}text-gray-400{% endif %}">
+                            {{ task.get_status_display }}
+                        </span>
+                    </p>
+                    <p class="text-xs text-gray-300 mt-0.5">{{ task.updated_at|timesince }} ago</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-5 py-8 text-center text-gray-300">
+                <i class="fa-solid fa-list-check text-2xl mb-2 block"></i>
+                <p class="text-sm">No activity yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Parse data from Django
+    const weeklyData = {{ weekly_chart_json| safe }};
+    const statusData = {{ task_status_json| safe }};
+    const priorityData = {{ task_priority_json| safe }};
+    const monthlyData = {{ monthly_chart_json| safe }};
+
+    // Chart defaults
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.color = '#94a3b8';
+
+    // 1. Weekly line chart
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'line',
+        data: {
+            labels: weeklyData.labels,
+            datasets: [
+                {
+                    label: 'Created',
+                    data: weeklyData.created,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99,102,241,0.08)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#6366f1',
+                    pointRadius: 4,
+                },
+                {
+                    label: 'Completed',
+                    data: weeklyData.completed,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.08)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#10b981',
+                    pointRadius: 4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: '#f1f5f9' },
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 2. Status donut chart
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusData.labels,
+            datasets: [{
+                data: statusData.data,
+                backgroundColor: statusData.colors,
+                borderWidth: 0,
+                hoverOffset: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 12, usePointStyle: true, pointStyleWidth: 8 }
+                }
+            }
+        }
+    });
+
+    // 3. Monthly bar chart
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyData.labels,
+            datasets: [{
+                label: 'Tasks Completed',
+                data: monthlyData.data,
+                backgroundColor: 'rgba(99,102,241,0.85)',
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: '#f1f5f9' },
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 4. Priority horizontal bar chart
+    new Chart(document.getElementById('priorityChart'), {
+        type: 'bar',
+        data: {
+            labels: priorityData.labels,
+            datasets: [{
+                label: 'Tasks',
+                data: priorityData.data,
+                backgroundColor: priorityData.colors,
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: '#f1f5f9' },
+                },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+
+    // AI Report
+    function generateAIReport() {
+        document.getElementById('ai-report-modal').classList.remove('hidden');
+        document.getElementById('report-loading').classList.remove('hidden');
+        document.getElementById('report-content').classList.add('hidden');
+
+        fetch("{% url 'ai_monthly_report' %}", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('report-loading').classList.add('hidden');
+                document.getElementById('report-content').classList.remove('hidden');
+                if (data.report) {
+                    document.getElementById('report-title').textContent = `AI Report — ${data.month}`;
+                    document.getElementById('report-text').textContent = data.report;
+                } else {
+                    document.getElementById('report-text').textContent = 'Error: ' + (data.error || 'Unknown error');
+                }
+            })
+            .catch(() => {
+                document.getElementById('report-loading').classList.add('hidden');
+                document.getElementById('report-content').classList.remove('hidden');
+                document.getElementById('report-text').textContent = 'Connection error. Please try again.';
+            });
+    }
+
+    function closeModal() {
+        document.getElementById('ai-report-modal').classList.add('hidden');
+    }
+
+    function copyReport() {
+        const text = document.getElementById('report-text').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Report copied to clipboard!');
+        });
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('ai-report-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+{% endblock %}

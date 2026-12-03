@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}{% if employee %}Edit{% else %}Add{% endif %} Employee — NexaOps{% endblock %}
+{% block page_title %}{% if employee %}Edit Employee{% else %}Add Employee{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'employee_list' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">
+                {% if employee %}Edit "{{ employee.user.get_full_name|default:employee.user.email }}"{% else %}Add New Employee{% endif %}
+            </h1>
+            <p class="text-outline text-xs">Configure identity credentials, operational role, and departmental alignment</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Section 1: Personal Profile -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                    <span class="material-symbols-outlined text-base">person</span>
+                    <span>Personal Profile</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">First Name</label>
+                        <input type="text" name="first_name" value="{{ employee.user.first_name|default:'' }}" placeholder="John"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Last Name</label>
+                        <input type="text" name="last_name" value="{{ employee.user.last_name|default:'' }}" placeholder="Doe"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        Email Address {% if not employee %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <input type="email" name="email" value="{{ employee.user.email|default:'' }}"
+                        {% if employee %}readonly class="w-full border border-outline-variant/30 bg-surface-container-low rounded-xl px-4 py-2.5 text-xs text-outline cursor-not-allowed"
+                        {% else %}required placeholder="john.doe@organization.com" class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition"{% endif %}>
+                    {% if not employee %}<p class="text-[11px] text-outline mt-1">Default initial password assigned: <code class="font-mono text-on-surface bg-surface-container px-1 rounded">NexaOps@2026</code></p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Job Title</label>
+                        <input type="text" name="job_title" value="{{ employee.user.job_title|default:'' }}" placeholder="e.g. Senior Backend Engineer"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Phone Number</label>
+                        <input type="text" name="phone" value="{{ employee.user.phone|default:'' }}" placeholder="+1 234 567 8900"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-outline-variant/20 pt-4"></div>
+
+            <!-- Section 2: Employment Details -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                    <span class="material-symbols-outlined text-base">badge</span>
+                    <span>Employment & Placement</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Employee ID</label>
+                        <input type="text" name="employee_id" value="{{ employee.employee_id|default:'' }}"
+                            placeholder="EMP{{ emp_count|default:'0001' }}"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Employment Status</label>
+                        <select name="status" class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                            <option value="active"     {% if employee.status == 'active' or not employee %}selected{% endif %}>Active</option>
+                            <option value="inactive"   {% if employee.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                            <option value="on_leave"   {% if employee.status == 'on_leave' %}selected{% endif %}>On Leave</option>
+                            <option value="terminated" {% if employee.status == 'terminated' %}selected{% endif %}>Terminated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">System Access Role</label>
+                        <select name="role" class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                            <option value="employee" {% if employee.user.role == 'employee' or not employee %}selected{% endif %}>Employee (Standard Access)</option>
+                            <option value="manager" {% if employee.user.role == 'manager' %}selected{% endif %}>Manager (Team Lead)</option>
+                            <option value="admin" {% if employee.user.role == 'admin' %}selected{% endif %}>Admin (Full Privileges)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">Department</label>
+                            <a href="{% url 'department_create' %}" class="text-[11px] font-bold text-primary hover:underline">+ New Dept</a>
+                        </div>
+                        <select name="department" class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                            <option value="">No Department Assigned</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.pk }}" {% if employee.department_id == dept.pk %}selected{% endif %}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="flex gap-3 pt-6 border-t border-outline-variant/20">
+                <button type="submit"
+                    class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">{% if employee %}save{% else %}person_add{% endif %}</span>
+                    <span>{% if employee %}Save Changes{% else %}Create Employee{% endif %}</span>
+                </button>
+                <a href="{% url 'employee_list' %}"
+                    class="flex-1 text-center border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

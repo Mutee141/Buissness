@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} — NexaOps{% endblock %}
+{% block page_title %}Project Overview{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Navigation & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'project_list' %}"
+                class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </a>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-outline">Project</span>
+                    <h1 class="text-xl font-bold text-on-surface">{{ project.name }}</h1>
+                </div>
+                <p class="text-outline text-xs mt-0.5">Managed by {{ project.owner.get_full_name|default:project.owner.email }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'project_gantt' project.pk %}"
+                class="inline-flex items-center gap-1.5 border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white">
+                <span class="material-symbols-outlined text-base text-secondary">view_timeline</span>
+                <span>Gantt Schedule</span>
+            </a>
+            <a href="{% url 'project_edit' project.pk %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">edit</span>
+                <span>Edit Project</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Overview Banner Card -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+        <div class="h-1.5 w-full
+            {% if project.status == 'active' %}bg-primary
+            {% elif project.status == 'completed' %}bg-emerald-600
+            {% elif project.status == 'on_hold' %}bg-amber-500
+            {% elif project.status == 'cancelled' %}bg-red-500
+            {% else %}bg-secondary{% endif %}"></div>
+
+        <div class="p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold
+                    {% if project.status == 'active' %}bg-primary-container/40 text-primary border border-primary/20
+                    {% elif project.status == 'completed' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                    {% elif project.status == 'on_hold' %}bg-amber-50 text-amber-800 border border-amber-200
+                    {% elif project.status == 'cancelled' %}bg-red-50 text-red-800 border border-red-200
+                    {% else %}bg-slate-100 text-slate-700{% endif %}">
+                    {{ project.get_status_display }}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold
+                    {% if project.priority == 'critical' %}bg-red-50 text-red-700 border border-red-200
+                    {% elif project.priority == 'high' %}bg-orange-50 text-orange-700 border border-orange-200
+                    {% elif project.priority == 'medium' %}bg-amber-50 text-amber-700 border border-amber-200
+                    {% else %}bg-gray-100 text-gray-700{% endif %}">
+                    {{ project.get_priority_display }} Priority
+                </span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-3xl">
+                {{ project.description|default:"No description has been specified for this project." }}
+            </p>
+
+            {% if project.start_date or project.end_date %}
+            <div class="flex flex-wrap items-center gap-4 text-xs text-outline pt-2 border-t border-outline-variant/15">
+                {% if project.start_date %}
+                <span class="flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">calendar_today</span>
+                    <span>Started: {{ project.start_date|date:"M d, Y" }}</span>
+                </span>
+                {% endif %}
+                {% if project.end_date %}
+                <span class="flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">event_upcoming</span>
+                    <span>Target Due: {{ project.end_date|date:"M d, Y" }}</span>
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 3 KPI Metric Cards -->
+    <div class="grid grid-cols-3 gap-4">
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-on-surface">{{ total_tasks }}</p>
+            <p class="text-xs font-semibold text-outline uppercase tracking-wider mt-1">Total Tasks</p>
+        </div>
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-secondary">{{ active_tasks }}</p>
+            <p class="text-xs font-semibold text-outline uppercase tracking-wider mt-1">In Progress</p>
+        </div>
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 text-center">
+            <p class="text-2xl sm:text-3xl font-extrabold text-primary">{{ done_tasks }}</p>
+            <p class="text-xs font-semibold text-outline uppercase tracking-wider mt-1">Completed</p>
+        </div>
+    </div>
+
+    <!-- Tasks & Team Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Tasks (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/20 bg-surface-container-low/40">
+                <div>
+                    <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider">Project Tasks</h3>
+                    <p class="text-[11px] text-outline mt-0.5">{{ total_tasks }} task{{ total_tasks|pluralize }} assigned</p>
+                </div>
+                <a href="{% url 'task_create' %}"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary-container/40 hover:bg-primary-container/70 px-3 py-1.5 rounded-xl transition">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>New Task</span>
+                </a>
+            </div>
+
+            <!-- Progress Bar -->
+            {% if total_tasks > 0 %}
+            <div class="px-6 py-3 border-b border-outline-variant/15 bg-surface-container-lowest">
+                <div class="flex justify-between text-xs text-outline mb-1.5">
+                    <span>Task completion rate</span>
+                    <span class="font-bold text-on-surface">{{ done_tasks }} / {{ total_tasks }} done</span>
+                </div>
+                <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                    <div class="h-full bg-primary rounded-full"
+                        style="width:{% if total_tasks > 0 %}{% widthratio done_tasks total_tasks 100 %}{% else %}0{% endif %}%;">
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="divide-y divide-outline-variant/15">
+                {% for task in tasks %}
+                <div class="flex items-center justify-between p-4 hover:bg-surface-container-low/40 transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0
+                            {% if task.status == 'done' %}bg-emerald-500
+                            {% elif task.status == 'in_progress' %}bg-blue-500
+                            {% elif task.status == 'review' %}bg-amber-400
+                            {% else %}bg-slate-400{% endif %}"></span>
+                        <div class="min-w-0">
+                            <a href="{% url 'task_detail' task.pk %}" class="font-bold text-xs text-on-surface hover:text-primary truncate block">
+                                {{ task.title }}
+                            </a>
+                            <p class="text-[11px] text-outline">{{ task.assigned_to.get_full_name|default:"Unassigned" }}</p>
+                        </div>
+                    </div>
+
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold
+                        {% if task.status == 'done' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                        {% elif task.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                        {% elif task.status == 'review' %}bg-amber-50 text-amber-800 border border-amber-200
+                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ task.get_status_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <div class="p-12 text-center text-outline">
+                    <span class="material-symbols-outlined text-4xl mb-1">checklist</span>
+                    <p class="text-xs">No tasks in this project yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Team Members (1 Col) -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 space-y-4">
+            <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider border-b border-outline-variant/20 pb-3 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-base">group</span>
+                <span>Team Members ({{ project.members.count }})</span>
+            </h3>
+
+            <div class="space-y-3">
+                {% for member in project.members.all %}
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                        {{ member.first_name|first|upper }}{{ member.last_name|first|upper|default:member.email|first|upper }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-on-surface truncate">{{ member.get_full_name|default:member.email }}</p>
+                        <p class="text-[11px] text-outline truncate">{{ member.email }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-outline">No team members assigned.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

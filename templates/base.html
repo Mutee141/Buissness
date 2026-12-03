@@ -1,292 +1,610 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
-
+<html class="light" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}NexaOps{% endblock %}</title>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}NexaOps — AI-Powered Business Operations Platform{% endblock %}</title>
+    
+    <!-- Tailwind CSS with Forms and Container Queries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    
+    <!-- Google Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
+    <!-- Tailwind Configuration matching Landing Page -->
+    <script id="tailwind-config">
         tailwind.config = {
+            darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        primary: {
-                            50: '#eef2ff', 100: '#e0e7ff',
-                            500: '#6366f1', 600: '#4f46e5',
-                            700: '#4338ca', 800: '#3730a3', 900: '#312e81',
+                        primary: '#006d3e',
+                        'primary-hover': '#00522d',
+                        'primary-container': '#86efac',
+                        'on-primary': '#ffffff',
+                        'on-primary-container': '#006d3e',
+                        'primary-fixed': '#8ff8b4',
+                        'on-primary-fixed-variant': '#00522d',
+                        
+                        secondary: '#396477',
+                        'secondary-container': '#bae6fd',
+                        'on-secondary-container': '#3d687c',
+                        
+                        tertiary: '#6e5e0d',
+                        'tertiary-container': '#f0d97f',
+                        'on-tertiary-container': '#6e5e0e',
+                        
+                        surface: '#f8f9fa',
+                        'surface-container-lowest': '#ffffff',
+                        'surface-container-low': '#f3f4f5',
+                        'surface-container': '#edeeef',
+                        'surface-container-high': '#e7e8e9',
+                        'surface-container-highest': '#e1e3e4',
+                        'surface-tint': '#006d3e',
+                        
+                        'on-surface': '#191c1d',
+                        'on-surface-variant': '#3e4a40',
+                        outline: '#6e7a70',
+                        'outline-variant': '#bdcabe',
+                        
+                        success: '#10B981',
+                        'success-bg': '#ECFDF5',
+                        warning: '#F59E0B',
+                        'warning-bg': '#FEF3C7',
+                        danger: '#EF4444',
+                        'danger-bg': '#FEF2F2',
+                        info: '#3B82F6',
+                        'info-bg': '#EFF6FF',
+
+                        brand: {
+                            bg: '#f8f9fa',
+                            sidebar: '#ffffff',
+                            card: '#ffffff',
+                            textPrimary: '#191c1d',
+                            textSecondary: '#3e4a40',
+                            accentYellow: '#006d3e',
+                            accentGreen: '#86efac',
+                            accentBlue: '#396477',
+                            successBg: '#ECFDF5',
+                            successText: '#10B981',
+                            errorBg: '#FEF2F2',
+                            errorText: '#EF4444',
                         }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'ambient': '0px 4px 20px rgba(0, 0, 0, 0.04)',
+                        'ambient-lg': '0px 10px 30px rgba(0, 0, 0, 0.06)',
+                        'glow-primary': '0 0 20px rgba(0, 109, 62, 0.25)',
                     }
                 }
             }
         }
     </script>
 
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
-        body { font-family: 'Inter', sans-serif; }
-
-        /* Sidebar transitions */
-        #sidebar {
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        #sidebar-overlay {
-            transition: opacity 0.3s ease;
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #191c1d;
         }
 
-        .sidebar-link { transition: all 0.2s ease; }
-        .sidebar-link:hover { transform: translateX(4px); }
-        .sidebar-link.active {
-            background: rgba(99, 102, 241, 0.15);
-            border-left: 3px solid #6366f1;
-            color: white;
-        }
-        .card-hover { transition: all 0.2s ease; }
-        .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
         }
 
-        /* Hide scrollbar on sidebar */
-        #sidebar::-webkit-scrollbar { width: 4px; }
-        #sidebar::-webkit-scrollbar-track { background: transparent; }
-        #sidebar::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
-
-        /* Mobile: sidebar hidden by default */
-        @media (max-width: 1023px) {
-            #sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                height: 100%;
-                z-index: 50;
-                transform: translateX(-100%);
-            }
-            #sidebar.open {
-                transform: translateX(0);
-            }
-            #sidebar-overlay {
-                display: block;
-            }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
-        @media (min-width: 1024px) {
-            #sidebar-overlay { display: none !important; }
-            #hamburger-btn { display: none !important; }
+
+        /* Custom Modern Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(225, 227, 228, 0.7);
+        }
+
+        /* Subtle active link glow */
+        .nav-item-active {
+            background: #e8f5e9;
+            color: #006d3e !important;
+            font-weight: 600;
+            border-left: 3px solid #006d3e;
+        }
+        .nav-item-active .nav-icon {
+            color: #006d3e !important;
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* Smooth transitions */
+        .sidebar-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
-
+    
     {% block extra_head %}{% endblock %}
 </head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden flex h-screen">
 
-<body class="bg-gray-50 text-gray-800">
-
-    <!-- Mobile overlay backdrop -->
-    <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-40 opacity-0"
-         onclick="closeSidebar()"></div>
-
-    <div class="flex h-screen overflow-hidden">
-
-        <!-- ===== SIDEBAR ===== -->
-        <aside id="sidebar" class="w-64 bg-gray-900 text-white flex flex-col flex-shrink-0 h-full overflow-y-auto">
-
-            <!-- Logo + Close button -->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-700">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <i class="fa-solid fa-brain text-white text-sm"></i>
-                    </div>
-                    <div>
-                        <p class="font-bold text-white text-sm leading-none">NexaOps</p>
-                        <p class="text-gray-400 text-xs mt-0.5">AI Business Platform</p>
-                    </div>
-                </div>
-                <!-- Close button (mobile only) -->
-                <button onclick="closeSidebar()"
-                    class="lg:hidden text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+    <!-- Flash Messages (Toasts) -->
+    {% if messages %}
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full pointer-events-none">
+        {% for message in messages %}
+        <div class="pointer-events-auto flex items-center justify-between p-4 rounded-2xl shadow-ambient-lg border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-800{% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %} transition-all transform animate-bounce-short">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined {% if message.tags == 'error' %}text-red-600{% elif message.tags == 'warning' %}text-amber-600{% else %}text-primary{% endif %} text-2xl">
+                    {% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}check_circle{% endif %}
+                </span>
+                <p class="text-sm font-medium">{{ message }}</p>
             </div>
+            <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600 p-1">
+                <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
-            <!-- Nav links -->
-            <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
-                <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider px-3 mb-2">Main</p>
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="main-sidebar" class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-64 bg-surface-container-lowest border-r border-outline-variant/30 flex flex-col flex-shrink-0 -translate-x-full lg:translate-x-0 shadow-lg lg:shadow-none">
+        
+        <!-- Brand Logo Header -->
+        <div class="h-16 flex items-center justify-between px-5 border-b border-outline-variant/30 flex-shrink-0">
+            <a href="{% url 'dashboard_home' %}" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 bg-primary text-white rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg leading-none text-on-surface tracking-tight">Nexa<span class="text-primary">Ops</span></span>
+                    <span class="text-[10px] font-semibold text-primary uppercase tracking-widest mt-0.5">Enterprise</span>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
 
-                <a href="/dashboard/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if request.path == '/dashboard/' %}active{% endif %}">
-                    <i class="fa-solid fa-house-chimney w-5 text-center"></i>
+        <!-- Navigation Links (Categorized) -->
+        <nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-6">
+            
+            <!-- Category: MAIN -->
+            <div class="space-y-1">
+                <div class="px-3 text-[11px] font-bold text-outline uppercase tracking-wider mb-2">Workspace</div>
+                
+                <a href="{% url 'dashboard_home' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if request.path == '/dashboard/' or request.path == '/' %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">dashboard</span>
                     <span>Dashboard</span>
                 </a>
 
-                <a href="/tasks/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/tasks/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-list-check w-5 text-center"></i>
-                    <span>Tasks</span>
-                </a>
-
-                <a href="/projects/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/projects/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-diagram-project w-5 text-center"></i>
+                <a href="{% url 'project_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/projects/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">folder_open</span>
                     <span>Projects</span>
                 </a>
 
-                <a href="/employees/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/employees/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-users w-5 text-center"></i>
-                    <span>Employees</span>
+                <a href="/tasks/" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/tasks/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">check_box</span>
+                    <span>Tasks</span>
                 </a>
 
-                <a href="/meetings/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/meetings/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-video w-5 text-center"></i>
+                <a href="{% url 'meeting_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/meetings/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">video_camera_front</span>
                     <span>Meetings</span>
                 </a>
 
-                <a href="/documents/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/documents/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-folder-open w-5 text-center"></i>
+                <a href="{% url 'document_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/documents/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">description</span>
                     <span>Documents</span>
-                </a>
-
-                <div class="pt-3 pb-1">
-                    <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider px-3">AI Tools</p>
-                </div>
-
-                <a href="/ai/assistant/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm {% if '/ai/' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-robot w-5 text-center text-indigo-400"></i>
-                    <span>AI Assistant</span>
-                    <span class="ml-auto bg-indigo-600 text-white text-xs px-1.5 py-0.5 rounded-full">AI</span>
-                </a>
-
-                <a href="/ai/email-writer/" onclick="closeSidebar()"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
-                    <i class="fa-solid fa-envelope-open-text w-5 text-center text-indigo-400"></i>
-                    <span>Email Writer</span>
-                    <span class="ml-auto bg-indigo-600 text-white text-xs px-1.5 py-0.5 rounded-full">AI</span>
-                </a>
-
-                <div class="pt-3 pb-1">
-                    <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider px-3">Settings</p>
-                </div>
-
-                <a href="/admin/"
-                    class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 text-sm">
-                    <i class="fa-solid fa-shield-halved w-5 text-center"></i>
-                    <span>Admin Panel</span>
-                </a>
-
-            </nav>
-
-            <!-- User info at bottom -->
-            <div class="px-4 py-3 border-t border-gray-700 flex-shrink-0">
-                <a href="/accounts/profile/"
-                    class="flex items-center gap-3 hover:bg-gray-800 rounded-xl px-2 py-2 transition">
-                    <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 overflow-hidden">
-                        {% if request.user.avatar %}
-                        <img src="{{ request.user.avatar.url }}" class="w-full h-full object-cover">
-                        {% else %}
-                        {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
-                        {% endif %}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-white text-sm font-medium truncate">{{ request.user.get_full_name|default:request.user.email }}</p>
-                        <p class="text-gray-400 text-xs truncate">{{ request.user.email }}</p>
-                    </div>
-                    <a href="/accounts/logout/" class="text-gray-400 hover:text-white text-sm p-1 flex-shrink-0"
-                       title="Sign out">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </a>
                 </a>
             </div>
 
-        </aside>
+            <!-- Category: OPERATIONS & TEAM -->
+            <div class="space-y-1">
+                <div class="px-3 text-[11px] font-bold text-outline uppercase tracking-wider mb-2">Operations</div>
 
-        <!-- ===== MAIN CONTENT ===== -->
-        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+                <a href="{% url 'employee_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/employees/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">group</span>
+                    <span>Employees</span>
+                </a>
 
-            <!-- Top navbar -->
-            <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0 gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <!-- Hamburger (mobile only) -->
-                    <button id="hamburger-btn" onclick="openSidebar()"
-                        class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg flex-shrink-0">
-                        <i class="fa-solid fa-bars text-lg"></i>
-                    </button>
-                    <h1 class="text-base lg:text-lg font-semibold text-gray-800 truncate">
-                        {% block page_title %}Dashboard{% endblock %}
-                    </h1>
-                </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                    <button class="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
-                        <i class="fa-solid fa-bell"></i>
-                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                    </button>
-                    <a href="/accounts/profile/"
-                        class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-semibold cursor-pointer overflow-hidden flex-shrink-0">
-                        {% if request.user.avatar %}
-                        <img src="{{ request.user.avatar.url }}" class="w-full h-full object-cover">
-                        {% else %}
-                        {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
-                        {% endif %}
-                    </a>
-                </div>
-            </header>
-
-            <!-- Page content -->
-            <main class="flex-1 overflow-y-auto p-4 lg:p-6">
-                {% if messages %}
-                {% for message in messages %}
-                <div class="mb-4 px-4 py-3 rounded-lg text-sm
-                    {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200
-                    {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
-                    {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
-                    <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% else %}fa-circle-info{% endif %} mr-2"></i>
-                    {{ message }}
-                </div>
-                {% endfor %}
+                {% if request.user.is_lead_or_above %}
+                <a href="{% url 'hierarchy_management' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/hierarchy/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">account_tree</span>
+                    <span>Hierarchy &amp; Roles</span>
+                </a>
                 {% endif %}
 
-                {% block content %}{% endblock %}
-            </main>
+                {% if request.user.is_cto %}
+                <a href="{% url 'workforce_directory' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/workforce/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">badge</span>
+                    <span>Workforce Directory</span>
+                </a>
+                {% endif %}
 
+                <a href="{% url 'timesheet' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/timetracking/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">schedule</span>
+                    <span>Time Tracking</span>
+                </a>
+
+                <a href="{% url 'analytics_dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/analytics/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">monitoring</span>
+                    <span>Analytics</span>
+                </a>
+
+                <a href="{% url 'billing_dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/billing/' in request.path or '/pricing/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">credit_card</span>
+                    <span>Billing & Plans</span>
+                </a>
+            </div>
+
+            <!-- Category: AI TOOLS (Interactive Accordion) -->
+            <div class="space-y-1">
+                <div class="px-3 text-[11px] font-bold text-primary uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span>AI Intelligence</span>
+                    <span class="bg-primary-container text-on-primary-container text-[10px] font-bold px-1.5 py-0.2 rounded-full">Pro</span>
+                </div>
+
+                <details class="group" {% if '/ai/' in request.path %}open{% endif %}>
+                    <summary class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface cursor-pointer select-none">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
+                            <span>AI Tools Suite</span>
+                        </div>
+                        <span class="material-symbols-outlined text-sm text-outline group-open:rotate-180 transition-transform">expand_more</span>
+                    </summary>
+                    
+                    <div class="pl-8 pr-2 py-1.5 space-y-1 text-xs">
+                        <a href="{% url 'ai_assistant' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/assistant/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Assistant Hub
+                        </a>
+                        <a href="{% url 'ai_chat' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/chat/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            AI Chat
+                        </a>
+                        <a href="{% url 'ai_email_writer' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/email-writer/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Email Writer
+                        </a>
+                        <a href="{% url 'ai_task_generator' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/task-generator/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Task Generator
+                        </a>
+                        <a href="{% url 'ai_search' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/search/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Smart Search
+                        </a>
+                        <a href="{% url 'ai_agenda_builder' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/agenda-builder/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Agenda Builder
+                        </a>
+                        <a href="{% url 'ai_proposal_writer' %}" class="block py-1.5 px-2.5 rounded-lg {% if request.path == '/ai/proposal-writer/' %}text-primary font-bold bg-primary/10{% else %}text-on-surface-variant hover:text-primary hover:bg-surface-container-low{% endif %}">
+                            Proposal Writer
+                        </a>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Category: SYSTEM & SETTINGS -->
+            <div class="space-y-1">
+                <div class="px-3 text-[11px] font-bold text-outline uppercase tracking-wider mb-2">System</div>
+
+                <a href="{% url 'notification_list' %}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/notification/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] nav-icon">notifications</span>
+                        <span>Notifications</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'slack_settings_page' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/slack/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">integration_instructions</span>
+                    <span>Integrations</span>
+                </a>
+
+                <a href="{% url 'audit_log_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/audit/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">history</span>
+                    <span>Audit Log</span>
+                </a>
+
+                <a href="{% url 'profile' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors {% if '/accounts/profile/' in request.path %}nav-item-active{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %}">
+                    <span class="material-symbols-outlined text-[20px] nav-icon">settings</span>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Sidebar Footer & LOGOUT BUTTON -->
+        <div class="p-3.5 border-t border-outline-variant/30 bg-surface-container-low/40 space-y-2 flex-shrink-0">
+            
+            <!-- User Mini Profile -->
+            <a href="{% url 'profile' %}" class="flex items-center gap-3 p-2 rounded-xl hover:bg-surface-container-low transition-colors group">
+                {% if request.user.avatar %}
+                    <img src="{{ request.user.avatar.url }}" alt="{{ request.user.get_full_name }}" class="w-9 h-9 rounded-xl object-cover border border-outline-variant/50">
+                {% else %}
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                        {{ request.user.first_name|first|default:request.user.email|first|upper }}
+                    </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-on-surface truncate group-hover:text-primary transition-colors">{{ request.user.get_full_name|default:request.user.username }}</p>
+                    <p class="text-[11px] text-outline truncate">{{ request.user.email }}</p>
+                </div>
+            </a>
+
+            <!-- Dedicated Sidebar Logout Button -->
+            <a href="{% url 'custom_logout_redirect' %}" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-xs transition-all border border-red-200/60 shadow-xs group">
+                <span class="material-symbols-outlined text-base text-red-600 group-hover:-translate-x-0.5 transition-transform">logout</span>
+                <span>Log Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        <!-- Top Navigation Bar -->
+        <header class="h-16 glass-header border-b border-outline-variant/30 flex items-center justify-between px-4 lg:px-8 z-20 flex-shrink-0">
+            
+            <!-- Left Header: Toggle & Breadcrumb/Title -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Toggle Navigation">
+                    <span class="material-symbols-outlined text-2xl">menu</span>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-2 text-sm text-outline">
+                    <a href="{% url 'dashboard_home' %}" class="hover:text-primary transition-colors">Workspace</a>
+                    <span class="text-xs">/</span>
+                    <span class="font-semibold text-on-surface">{% block page_title %}Dashboard{% endblock %}</span>
+                </div>
+            </div>
+
+            <!-- Center Search Bar (Interactive Modal Trigger) -->
+            <div class="flex-1 max-w-md mx-4 hidden md:block">
+                <button onclick="openSearchModal()" class="w-full flex items-center justify-between px-3.5 py-2 bg-surface-container-low/70 hover:bg-surface-container-low border border-outline-variant/40 rounded-xl text-xs text-outline transition-all shadow-xs group">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg text-outline group-hover:text-primary transition-colors">search</span>
+                        <span>Search tasks, projects, people, docs...</span>
+                    </div>
+                    <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold text-outline bg-white rounded border border-outline-variant/60 shadow-2xs">Ctrl K</kbd>
+                </button>
+            </div>
+
+            <!-- Right Header Actions (Quick Add, Notifications, Logout, Profile) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                
+                <!-- Quick Create Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleQuickMenu()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-xl text-xs font-semibold hover:bg-primary-hover shadow-xs active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-base">add</span>
+                        <span class="hidden sm:inline">Create</span>
+                    </button>
+                    
+                    <div id="quick-create-menu" class="hidden absolute right-0 mt-2 w-48 bg-white border border-outline-variant/40 rounded-2xl shadow-ambient-lg py-1.5 z-50">
+                        <a href="{% url 'task_create' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                            <span class="material-symbols-outlined text-base text-primary">add_task</span> New Task
+                        </a>
+                        <a href="{% url 'project_create' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                            <span class="material-symbols-outlined text-base text-secondary">create_new_folder</span> New Project
+                        </a>
+                        <a href="{% url 'meeting_create' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                            <span class="material-symbols-outlined text-base text-tertiary">video_call</span> Schedule Meeting
+                        </a>
+                        <a href="{% url 'document_upload' %}" class="flex items-center gap-2.5 px-3.5 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                            <span class="material-symbols-outlined text-base text-primary">upload_file</span> Upload Document
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Notifications Bell with unread indicator -->
+                <a href="{% url 'notification_list' %}" class="relative p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-xl transition-colors" title="Notifications">
+                    <span class="material-symbols-outlined text-2xl">notifications</span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-600 rounded-full ring-2 ring-white"></span>
+                </a>
+
+                <!-- PROMINENT NAVBAR LOGOUT BUTTON -->
+                <a href="{% url 'custom_logout_redirect' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100/90 border border-red-200/70 transition-all shadow-xs" title="Sign Out">
+                    <span class="material-symbols-outlined text-base">logout</span>
+                    <span class="hidden sm:inline">Log Out</span>
+                </a>
+
+                <!-- User Profile Dropdown Button -->
+                <div class="relative">
+                    <button onclick="toggleProfileMenu()" class="flex items-center gap-2 p-1 rounded-xl hover:bg-surface-container-low transition-colors">
+                        {% if request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" alt="{{ request.user.get_full_name }}" class="w-8 h-8 rounded-xl object-cover border border-outline-variant/60">
+                        {% else %}
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                                {{ request.user.first_name|first|default:request.user.email|first|upper }}
+                            </div>
+                        {% endif %}
+                        <span class="material-symbols-outlined text-outline text-lg hidden sm:inline">expand_more</span>
+                    </button>
+
+                    <!-- Dropdown Content -->
+                    <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-outline-variant/40 rounded-2xl shadow-ambient-lg py-2 z-50">
+                        <div class="px-4 py-2.5 border-b border-outline-variant/30">
+                            <p class="text-xs font-bold text-on-surface truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
+                            <p class="text-[11px] text-outline truncate">{{ request.user.email }}</p>
+                        </div>
+
+                        <div class="py-1">
+                            <a href="{% url 'profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                                <span class="material-symbols-outlined text-base text-outline">account_circle</span> View Profile
+                            </a>
+                            <a href="{% url 'profile_edit' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                                <span class="material-symbols-outlined text-base text-outline">edit_note</span> Edit Details
+                            </a>
+                            <a href="{% url 'change_password' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                                <span class="material-symbols-outlined text-base text-outline">lock_reset</span> Password & Security
+                            </a>
+                            <a href="{% url 'api_settings' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low font-medium">
+                                <span class="material-symbols-outlined text-base text-outline">key</span> API Keys
+                            </a>
+                        </div>
+
+                        <div class="border-t border-outline-variant/30 pt-1">
+                            <a href="{% url 'custom_logout_redirect' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-red-600 hover:bg-red-50 font-bold">
+                                <span class="material-symbols-outlined text-base text-red-600">logout</span> Log Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- Main Page Content Area -->
+        <main class="flex-1 overflow-y-auto bg-surface p-4 sm:p-6 lg:p-8">
+            <div class="max-w-7xl mx-auto space-y-6">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== GLOBAL SEARCH MODAL ==================== -->
+    <div id="search-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-start justify-center pt-20 px-4">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-outline-variant/40 overflow-hidden transform transition-all animate-scale-up">
+            <div class="p-4 border-b border-outline-variant/30 flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary text-2xl">search</span>
+                <form action="{% url 'ai_search' %}" method="GET" class="flex-1">
+                    <input id="modal-search-input" name="q" type="text" placeholder="Search anything (tasks, projects, people, docs) or ask AI..." class="w-full border-none focus:ring-0 text-sm font-medium text-on-surface placeholder-outline bg-transparent" autofocus autocomplete="off"/>
+                </form>
+                <button onclick="closeSearchModal()" class="p-1 text-outline hover:text-on-surface rounded-lg">
+                    <span class="material-symbols-outlined text-xl">close</span>
+                </button>
+            </div>
+            
+            <div class="p-4 bg-surface-container-low/40 max-h-96 overflow-y-auto space-y-3">
+                <div class="text-[11px] font-bold text-outline uppercase tracking-wider px-2">Quick Navigation</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{% url 'project_list' %}" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-outline-variant/30 hover:border-primary text-xs font-medium text-on-surface hover:text-primary transition-all">
+                        <span class="material-symbols-outlined text-base text-secondary">folder_open</span> Projects Hub
+                    </a>
+                    <a href="/tasks/" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-outline-variant/30 hover:border-primary text-xs font-medium text-on-surface hover:text-primary transition-all">
+                        <span class="material-symbols-outlined text-base text-primary">check_box</span> Task Board
+                    </a>
+                    <a href="{% url 'meeting_list' %}" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-outline-variant/30 hover:border-primary text-xs font-medium text-on-surface hover:text-primary transition-all">
+                        <span class="material-symbols-outlined text-base text-tertiary">video_camera_front</span> Meetings
+                    </a>
+                    <a href="{% url 'ai_assistant' %}" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-outline-variant/30 hover:border-primary text-xs font-medium text-on-surface hover:text-primary transition-all">
+                        <span class="material-symbols-outlined text-base text-primary">auto_awesome</span> AI Assistant
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-3 bg-surface-container-high/40 border-t border-outline-variant/30 flex items-center justify-between text-[11px] text-outline px-4">
+                <span>Press <kbd class="bg-white px-1 py-0.5 rounded border border-outline-variant/50">Enter</kbd> to search with AI</span>
+                <span>Press <kbd class="bg-white px-1 py-0.5 rounded border border-outline-variant/50">ESC</kbd> to close</span>
+            </div>
         </div>
     </div>
 
-    <!-- Mobile sidebar JS -->
+    <!-- Core Layout Scripts -->
     <script>
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        function openSidebar() {
-            sidebar.classList.add('open');
-            overlay.classList.remove('hidden');
-            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
-            document.body.style.overflow = 'hidden';
+        // Sidebar Toggle for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('main-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
         }
 
-        function closeSidebar() {
-            sidebar.classList.remove('open');
-            overlay.classList.add('opacity-0');
-            setTimeout(() => overlay.classList.add('hidden'), 300);
-            document.body.style.overflow = '';
+        // Quick Create Dropdown Toggle
+        function toggleQuickMenu() {
+            const menu = document.getElementById('quick-create-menu');
+            menu.classList.toggle('hidden');
         }
 
-        // Close sidebar on resize to desktop
-        window.addEventListener('resize', () => {
-            if (window.innerWidth >= 1024) {
-                closeSidebar();
+        // Profile Dropdown Toggle
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('hidden');
+        }
+
+        // Search Modal Controls
+        function openSearchModal() {
+            const modal = document.getElementById('search-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('modal-search-input').focus(), 50);
+        }
+
+        function closeSearchModal() {
+            document.getElementById('search-modal').classList.add('hidden');
+        }
+
+        // Global Keyboard Shortcut: Ctrl+K / Cmd+K
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                openSearchModal();
+            }
+            if (e.key === 'Escape') {
+                closeSearchModal();
+                document.getElementById('profile-dropdown')?.classList.add('hidden');
+                document.getElementById('quick-create-menu')?.classList.add('hidden');
             }
         });
+
+        // Close dropdowns on outside click
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('#quick-create-menu') && !e.target.closest('button[onclick="toggleQuickMenu()"]')) {
+                document.getElementById('quick-create-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#profile-dropdown') && !e.target.closest('button[onclick="toggleProfileMenu()"]')) {
+                document.getElementById('profile-dropdown')?.classList.add('hidden');
+            }
+            if (e.target === document.getElementById('search-modal')) {
+                closeSearchModal();
+            }
+        });
+
+        // Auto dismiss flash messages after 5 seconds
+        setTimeout(() => {
+            const container = document.getElementById('toast-container');
+            if (container) {
+                container.style.opacity = '0';
+                container.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => container.remove(), 500);
+            }
+        }, 5000);
     </script>
 
     {% block extra_js %}{% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
-
 </html>

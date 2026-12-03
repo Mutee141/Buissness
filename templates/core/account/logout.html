@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Sign Out — NexaOps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#006d3e',
+          'primary-container': '#86efac',
+          'on-primary': '#ffffff',
+          'on-primary-container': '#006d3e',
+          'primary-fixed': '#8ff8b4',
+          surface: '#f8f9fa',
+          'surface-container-lowest': '#ffffff',
+          'surface-container-low': '#f3f4f5',
+          'surface-container': '#edeeef',
+          'on-surface': '#191c1d',
+          'on-surface-variant': '#3e4a40',
+          'outline-variant': '#bdcabe',
+          outline: '#6e7a70',
+          secondary: '#396477',
+          'secondary-container': '#bae6fd',
+          tertiary: '#6e5e0d',
+          'tertiary-container': '#f0d97f',
+        },
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        spacing: {
+          xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '48px',
+          'margin-edge': '32px',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .ambient-shadow { box-shadow: 0px 4px 20px rgba(0,0,0,0.04); }
+  .input-field {
+    width: 100%;
+    padding: 12px 12px 12px 44px !important;
+    background: #f3f4f5;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #191c1d;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .input-field:focus { border-color: #396477; background: #fff; box-shadow: 0 0 0 3px rgba(57,100,119,0.1); }
+  .input-field::placeholder { color: #9ca3af; }
+  .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #6e7a70; font-size: 18px; pointer-events: none; transition: color 0.2s; }
+  .input-field:focus + .input-icon,
+  .input-wrapper:focus-within .input-icon { color: #006d3e; }
+  .btn-primary {
+    width: 100%; padding: 13px;
+    background: #006d3e; color: #fff;
+    border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 14px rgba(0,109,62,0.25);
+  }
+  .btn-primary:hover { background: #005a33; box-shadow: 0 6px 18px rgba(0,109,62,0.3); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    width: 100%; padding: 11px;
+    background: transparent; color: #3e4a40;
+    border: 1.5px solid #bdcabe; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: #f3f4f5; border-color: #6e7a70; }
+  .left-panel { background: linear-gradient(145deg, #86efac 0%, #f3f4f5 50%, #bae6fd 100%); }
+  .feature-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 100px; padding: 6px 14px;
+    font-size: 13px; color: #006d3e; font-weight: 500;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+  .fade-up-delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .fade-up-delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .fade-up-delay-3 { animation-delay: 0.3s; opacity: 0; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface overflow-x-hidden">
+
+<header class="bg-surface/90 backdrop-blur-md w-full top-0 z-50 border-b border-outline-variant/30">
+  <div class="flex justify-between items-center w-full px-8 py-4 max-w-7xl mx-auto">
+    <a href="{% url 'landing_home' %}" class="flex items-center gap-2 group">
+      <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md">
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1">lightbulb</span>
+      </div>
+      <span class="text-xl font-bold text-on-surface">Nexa<span class="text-primary">Ops</span></span>
+    </a>
+    <a href="{% url 'landing_home' %}" class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-200 flex items-center gap-1">
+      
+    </a>
+  </div>
+</header>
+<main class="flex-grow flex items-center justify-center p-6">
+  <div class="w-full max-w-sm text-center fade-up">
+    <!-- Logo -->
+    <div class="flex items-center justify-center gap-2 mb-8">
+      <div class="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-lg">
+        <span class="material-symbols-outlined text-white text-2xl" style="font-variation-settings:'FILL' 1">lightbulb</span>
+      </div>
+      <span class="text-2xl font-bold text-on-surface">Nexa<span class="text-primary">Ops</span></span>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-3xl shadow-xl border border-outline-variant/20 p-8 ambient-shadow">
+      <!-- Icon -->
+      <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-red-100">
+        <span class="material-symbols-outlined text-red-500 text-3xl">logout</span>
+      </div>
+      <h1 class="text-2xl font-bold text-on-surface mb-2">Sign out?</h1>
+      <p class="text-on-surface-variant text-sm mb-7 leading-relaxed">
+        You will be signed out of your NexaOps account. You can sign back in at any time.
+      </p>
+
+      <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <button type="submit" class="w-full py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 active:scale-[0.98]">
+          <span class="material-symbols-outlined text-base">logout</span>
+          Yes, Sign Out
+        </button>
+        <a href="{% url 'dashboard_home' %}" class="w-full py-3 rounded-xl border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low font-medium text-sm transition-all flex items-center justify-center gap-2 block">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Cancel, Go Back
+        </a>
+      </form>
+    </div>
+
+    <!-- Trust note -->
+    <p class="text-xs text-on-surface-variant mt-6 flex items-center justify-center gap-1">
+      <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings:'FILL' 1">verified_user</span>
+      Your data stays safe. We never share your information.
+    </p>
+  </div>
+</main>
+
+<footer class="bg-surface-container-low w-full py-6 px-8 flex flex-col md:flex-row justify-between items-center gap-3 border-t border-outline-variant/30">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+    <span class="font-semibold text-on-surface">NexaOps</span>
+    <span class="text-on-surface-variant text-sm">· © 2026 All rights reserved.</span>
+  </div>
+  <nav class="flex gap-5">
+    <a class="text-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+    <a class="text-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Terms</a>
+    <a class="text-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Security</a>
+    <a class="text-sm text-on-surface-variant hover:text-primary transition-colors" href="{{% url 'landing_contact' %}">Support</a>
+  </nav>
+</footer>
+</body>
+</html>

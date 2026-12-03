@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}API Settings — NexaOps{% endblock %}
+{% block page_title %}API Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <div class="flex items-center gap-3">
+        <a href="{% url 'profile' %}" class="text-outline hover:text-on-surface p-2 hover:bg-surface-container-low rounded-xl transition-colors">
+            <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Developer API Access</h1>
+            <p class="text-outline text-xs">Build programmatic extensions and automate workflows on NexaOps</p>
+        </div>
+    </div>
+
+    <!-- API Token Card -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-primary-container/40 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-lg">key</span>
+                </div>
+                <h2 class="font-bold text-sm text-on-surface">Secret Authentication Token</h2>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Active</span>
+        </div>
+
+        <div class="flex items-center gap-2 mb-4">
+            <input type="text" readonly value="{{ token.key }}" id="token-input"
+                class="flex-1 border border-outline-variant/40 rounded-xl px-4 py-2.5 text-xs font-mono bg-surface-container-low/60 text-on-surface select-all">
+            <button onclick="navigator.clipboard.writeText(document.getElementById('token-input').value).then(()=>alert('API Token Copied!'))"
+                class="bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-on-surface px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                <span class="material-symbols-outlined text-base">content_copy</span>
+                <span>Copy</span>
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'regenerate_token' %}" onsubmit="return confirm('Are you sure? Any existing integration using this token will stop working immediately.')">
+            {% csrf_token %}
+            <button type="submit" class="text-xs text-red-600 hover:text-red-700 font-semibold inline-flex items-center gap-1 hover:underline">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                <span>Regenerate API Token</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <h2 class="font-bold text-sm text-on-surface mb-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-lg">terminal</span>
+            <span>REST API Quick Start</span>
+        </h2>
+        <p class="text-xs text-outline mb-3">Authenticate requests by supplying the token in the standard HTTP <code class="bg-surface-container px-1 py-0.5 rounded text-on-surface font-mono">Authorization</code> header:</p>
+        <div class="bg-surface-container-highest/90 text-on-surface rounded-2xl p-4 overflow-x-auto border border-outline-variant/40 font-mono text-xs">
+            <code class="text-emerald-700">curl -X GET "{{ request.scheme }}://{{ request.get_host }}/api/tasks/" \<br>  -H "Authorization: Token {{ token.key }}"</code>
+        </div>
+    </div>
+
+    <!-- Links -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <a href="/api/docs/" target="_blank" class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 hover:border-primary transition-all flex items-center gap-4 group">
+            <div class="w-11 h-11 bg-primary-container/40 text-primary rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-xl">menu_book</span>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors">Swagger API Documentation</p>
+                <p class="text-[11px] text-outline">Explore schemas and interactive test endpoints</p>
+            </div>
+        </a>
+
+        <a href="/api/tasks/" target="_blank" class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 hover:border-primary transition-all flex items-center gap-4 group">
+            <div class="w-11 h-11 bg-secondary-container/40 text-secondary rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <span class="material-symbols-outlined text-xl">dataset</span>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors">Raw REST JSON Endpoints</p>
+                <p class="text-[11px] text-outline">Direct JSON payloads and filtering endpoints</p>
+            </div>
+        </a>
+    </div>
+
+</div>
+{% endblock %}

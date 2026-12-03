@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Workforce Directory — NexaOps{% endblock %}
+{% block page_title %}Workforce Directory{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header Banner -->
+    <div class="rounded-3xl bg-gradient-to-r from-emerald-900 via-primary to-secondary p-6 sm:p-8 text-white shadow-ambient-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-2">
+                <span class="material-symbols-outlined text-sm">badge</span> Company Personnel &amp; Roles
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Workforce Directory</h1>
+            <p class="text-sm text-emerald-100 mt-1">
+                Complete personal &amp; role directory of all CTOs, Project Managers, Team Leads, and Employees currently working in the company.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+            <a href="{% url 'hierarchy_management' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs shadow transition">
+                <span class="material-symbols-outlined text-base">person_add</span>
+                <span>Add / Assign Roles</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Tabs & Search -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="?role=all{% if search_q %}&q={{ search_q }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if role_filter == 'all' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">
+                All ({{ total_count }})
+            </a>
+            <a href="?role=cto{% if search_q %}&q={{ search_q }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if role_filter == 'cto' %}bg-emerald-700 text-white{% else %}bg-emerald-50 text-emerald-800 hover:bg-emerald-100{% endif %}">
+                CTO ({{ cto_count }})
+            </a>
+            <a href="?role=project_manager{% if search_q %}&q={{ search_q }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if role_filter == 'project_manager' %}bg-sky-700 text-white{% else %}bg-sky-50 text-sky-800 hover:bg-sky-100{% endif %}">
+                Project Managers ({{ pm_count }})
+            </a>
+            <a href="?role=team_lead{% if search_q %}&q={{ search_q }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if role_filter == 'team_lead' %}bg-amber-600 text-white{% else %}bg-amber-50 text-amber-800 hover:bg-amber-100{% endif %}">
+                Team Leads ({{ tl_count }})
+            </a>
+            <a href="?role=employee{% if search_q %}&q={{ search_q }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if role_filter == 'employee' %}bg-teal-700 text-white{% else %}bg-teal-50 text-teal-800 hover:bg-teal-100{% endif %}">
+                Employees ({{ emp_count }})
+            </a>
+        </div>
+
+        <form method="get" class="flex items-center gap-2">
+            <input type="hidden" name="role" value="{{ role_filter }}">
+            <input type="text" name="q" value="{{ search_q }}" placeholder="Search name, email, phone..."
+                   class="rounded-xl border border-slate-300 px-3.5 py-1.5 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Personal Data & Roles Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider">
+                    <tr>
+                        <th class="px-6 py-3.5 text-left font-bold">Full Name</th>
+                        <th class="px-6 py-3.5 text-left font-bold">Email</th>
+                        <th class="px-6 py-3.5 text-left font-bold">Phone Number</th>
+                        <th class="px-6 py-3.5 text-left font-bold">Role</th>
+                        <th class="px-6 py-3.5 text-left font-bold">Department</th>
+                        <th class="px-6 py-3.5 text-left font-bold">Reports To</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for member in members %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
+                                    {{ member.get_full_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-slate-900">{{ member.get_full_name }}</div>
+                                    <div class="text-[11px] text-slate-500">{{ member.job_title|default:"Team Member" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-700 text-xs">{{ member.email }}</td>
+                        <td class="px-6 py-4 text-slate-700 text-xs">{{ member.phone|default:"—" }}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold
+                                {% if member.is_cto %}bg-emerald-100 text-emerald-800
+                                {% elif member.is_project_manager %}bg-sky-100 text-sky-800
+                                {% elif member.is_team_lead %}bg-amber-100 text-amber-800
+                                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ member.get_role_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 text-xs">
+                            {% if member.employee_profile and member.employee_profile.department %}
+                                {{ member.employee_profile.department.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 text-xs">
+                            {% if member.reports_to %}
+                                <span class="font-medium text-slate-800">{{ member.reports_to.get_full_name }}</span>
+                                <span class="text-slate-400">({{ member.reports_to.get_role_display }})</span>
+                            {% else %}
+                                <span class="text-slate-400">— Top Level —</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-10 text-center text-slate-500 text-sm">
+                            No working members match this filter.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

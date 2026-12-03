@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}{{ employee.user.get_full_name }} — NexaOps{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'employee_list' %}"
+                class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-on-surface">{{ employee.user.get_full_name|default:employee.user.email }}</h1>
+                <p class="text-outline text-xs">{{ employee.user.job_title|default:"Team Contributor" }} • ID: {{ employee.employee_id }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <button onclick="generateReview({{ employee.pk }})"
+                class="inline-flex items-center gap-1.5 border border-primary/30 text-primary bg-primary-container/30 hover:bg-primary-container/60 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                <span class="material-symbols-outlined text-base">auto_awesome</span>
+                <span>AI Performance Review</span>
+            </button>
+            <a href="{% url 'employee_edit' employee.pk %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">edit</span>
+                <span>Edit Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Left Profile Card (1 Col) -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 text-center space-y-4">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-primary to-secondary text-white text-2xl font-extrabold flex items-center justify-center mx-auto shadow-md">
+                {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper|default:employee.user.email|first|upper }}
+            </div>
+
+            <div>
+                <h2 class="text-base font-bold text-on-surface">{{ employee.user.get_full_name|default:employee.user.email }}</h2>
+                <p class="text-xs text-outline">{{ employee.user.job_title|default:"No role assigned" }}</p>
+            </div>
+
+            <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold
+                {% if employee.status == 'active' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                {% elif employee.status == 'on_leave' %}bg-amber-50 text-amber-800 border border-amber-200
+                {% elif employee.status == 'terminated' %}bg-red-50 text-red-800 border border-red-200
+                {% else %}bg-gray-100 text-gray-700{% endif %}">
+                {{ employee.get_status_display }}
+            </span>
+
+            <div class="pt-4 border-t border-outline-variant/20 space-y-3 text-left text-xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-surface-container-low flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">mail</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] text-outline uppercase font-bold">Email</p>
+                        <p class="font-semibold text-on-surface truncate">{{ employee.user.email }}</p>
+                    </div>
+                </div>
+
+                {% if employee.user.phone %}
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-surface-container-low flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">call</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] text-outline uppercase font-bold">Phone</p>
+                        <p class="font-semibold text-on-surface truncate">{{ employee.user.phone }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-surface-container-low flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">corporate_fare</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] text-outline uppercase font-bold">Department</p>
+                        <p class="font-semibold text-on-surface">{{ employee.department.name|default:"General Operations" }}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-surface-container-low flex items-center justify-center text-outline">
+                        <span class="material-symbols-outlined text-base">badge</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] text-outline uppercase font-bold">Employee ID</p>
+                        <p class="font-semibold text-on-surface font-mono">{{ employee.employee_id }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: AI Review & Tasks (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- AI Performance Review Area -->
+            <div id="ai-review-card" class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between border-b border-outline-variant/20 pb-4">
+                    <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-base">auto_awesome</span>
+                        <span>AI Performance Evaluation</span>
+                    </h3>
+                    <span class="text-[11px] font-bold text-primary">GPT Operations Engine</span>
+                </div>
+
+                <div id="ai-review-content" class="text-xs text-on-surface-variant leading-relaxed min-h-[60px]">
+                    {% if employee.ai_review %}
+                    <p class="whitespace-pre-wrap font-medium">{{ employee.ai_review }}</p>
+                    {% else %}
+                    <p class="text-outline italic">No automated performance review generated yet. Click "AI Performance Review" above to analyze this member's metrics.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Assigned Tasks Summary -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+                <div class="px-6 py-4 border-b border-outline-variant/20 bg-surface-container-low/40 flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider">Assigned Operational Tasks</h3>
+                    <span class="text-[11px] font-bold text-primary">{{ employee.user.assigned_tasks.count }} tasks</span>
+                </div>
+                <div class="divide-y divide-outline-variant/15 text-xs">
+                    {% for task in employee.user.assigned_tasks.all|slice:":8" %}
+                    <div class="flex items-center justify-between p-4 hover:bg-surface-container-low/40 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0
+                                {% if task.status == 'done' %}bg-emerald-500
+                                {% elif task.status == 'in_progress' %}bg-blue-500
+                                {% elif task.status == 'review' %}bg-amber-400
+                                {% else %}bg-slate-400{% endif %}"></span>
+                            <a href="{% url 'task_detail' task.pk %}" class="font-bold text-on-surface hover:text-primary truncate">
+                                {{ task.title }}
+                            </a>
+                        </div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold
+                            {% if task.status == 'done' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                            {% elif task.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {{ task.get_status_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-outline">
+                        <p class="text-xs">No active tasks assigned to this employee.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function generateReview(empId) {
+        const container = document.getElementById('ai-review-content');
+        container.innerHTML = '<div class="flex items-center gap-2 text-primary font-bold"><span class="material-symbols-outlined text-base animate-spin">sync</span><span>Analyzing completed tasks and generating evaluation...</span></div>';
+
+        fetch(`/employees/${empId}/ai-review/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.review) {
+                container.innerHTML = `<p class="whitespace-pre-wrap font-medium">${data.review}</p>`;
+            } else {
+                container.innerHTML = `<p class="text-red-600">Error: ${data.error || 'Failed to generate review'}</p>`;
+            }
+        })
+        .catch(() => {
+            container.innerHTML = '<p class="text-red-600">Network connection error.</p>';
+        });
+    }
+</script>
+{% endblock %}

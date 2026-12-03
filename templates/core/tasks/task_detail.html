@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — NexaOps{% endblock %}
+{% block page_title %}Task Detail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Navigation -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'task_list' %}" class="w-9 h-9 rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </a>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-outline">#{{ task.pk }}</span>
+                    <h1 class="text-xl font-bold text-on-surface">{{ task.title }}</h1>
+                </div>
+                <p class="text-outline text-xs mt-0.5">Created on {{ task.created_at|date:"M d, Y" }} by {{ task.created_by.get_full_name|default:task.created_by.email }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{% url 'task_edit' task.pk %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">edit</span>
+                <span>Edit Task</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Left: Task Specs & Comments (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Task Main Card -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+                <!-- Status accent line -->
+                <div class="h-1.5 w-full
+                    {% if task.status == 'done' %}bg-emerald-500
+                    {% elif task.status == 'in_progress' %}bg-blue-500
+                    {% elif task.status == 'review' %}bg-amber-500
+                    {% else %}bg-slate-400{% endif %}"></div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+
+                    <!-- Description -->
+                    <div>
+                        <h2 class="text-xs font-bold text-outline uppercase tracking-wider mb-2">Description & Notes</h2>
+                        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/20 text-xs text-on-surface-variant leading-relaxed min-h-[80px]">
+                            {% if task.description %}
+                                {{ task.description|linebreaksbr }}
+                            {% else %}
+                                <span class="text-outline italic">No description provided for this task.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Meta Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface-container-low/40 p-4 rounded-2xl border border-outline-variant/20 text-xs">
+                        <div>
+                            <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Status</p>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold
+                                {% if task.status == 'done' %}bg-emerald-100 text-emerald-800
+                                {% elif task.status == 'in_progress' %}bg-blue-100 text-blue-800
+                                {% elif task.status == 'review' %}bg-amber-100 text-amber-800
+                                {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div>
+                            <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Priority</p>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold
+                                {% if task.priority == 'critical' %}bg-red-100 text-red-800
+                                {% elif task.priority == 'high' %}bg-orange-100 text-orange-800
+                                {% elif task.priority == 'medium' %}bg-amber-100 text-amber-800
+                                {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </div>
+
+                        <div>
+                            <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Due Date</p>
+                            <p class="font-semibold text-on-surface">
+                                {% if task.due_date %}{{ task.due_date|date:"M d, Y" }}{% else %}<span class="text-outline">No deadline</span>{% endif %}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[10px] font-bold text-outline uppercase tracking-wider mb-1">Assigned To</p>
+                            <p class="font-semibold text-on-surface truncate">
+                                {% if task.assigned_to %}
+                                    {{ task.assigned_to.get_full_name|default:task.assigned_to.email }}
+                                {% else %}
+                                    <span class="text-outline">Unassigned</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between border-b border-outline-variant/20 pb-4">
+                    <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-base">forum</span>
+                        <span>Discussion & Activity</span>
+                    </h3>
+                    <span class="text-[10px] font-bold text-primary bg-primary-container/40 px-2.5 py-0.5 rounded-full">
+                        {{ task.comments.count }} comments
+                    </span>
+                </div>
+
+                <!-- Comments List -->
+                <div class="space-y-4">
+                    {% for comment in task.comments.all %}
+                    <div class="flex items-start gap-3 p-3.5 bg-surface-container-low/30 rounded-2xl border border-outline-variant/15">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                            {{ comment.author.first_name|first|upper }}{{ comment.author.last_name|first|upper|default:comment.author.email|first|upper }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-bold text-xs text-on-surface">{{ comment.author.get_full_name|default:comment.author.email }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-outline">{{ comment.created_at|timesince }} ago</span>
+                                    {% if comment.author == request.user %}
+                                    <form method="post" action="{% url 'delete_comment' comment.pk %}" onsubmit="return confirm('Delete this comment?')" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-outline hover:text-red-600 transition">
+                                            <span class="material-symbols-outlined text-sm">delete</span>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="text-xs text-on-surface-variant leading-relaxed">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="py-8 text-center text-outline">
+                        <span class="material-symbols-outlined text-3xl mb-1">chat_bubble_outline</span>
+                        <p class="text-xs">No comments yet. Start the conversation!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Add Comment Form -->
+                <form method="post" action="{% url 'add_comment' task.pk %}" class="flex gap-2 pt-2 border-t border-outline-variant/20">
+                    {% csrf_token %}
+                    <input type="text" name="content" placeholder="Write a comment or tag team members..."
+                        class="flex-1 border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2 text-xs text-on-surface transition" required>
+                    <button type="submit"
+                        class="bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">send</span>
+                        <span>Post</span>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Right: Meta Details (1 Col) -->
+        <div class="space-y-6">
+
+            <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 space-y-4">
+                <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider border-b border-outline-variant/20 pb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-base">info</span>
+                    <span>Task Overview</span>
+                </h3>
+
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-outline">Project</span>
+                        <span class="font-semibold text-on-surface">
+                            {% if task.project %}
+                                <a href="{% url 'project_detail' task.project.pk %}" class="text-primary hover:underline">{{ task.project.name }}</a>
+                            {% else %}
+                                <span class="text-outline">None</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-outline">Created Date</span>
+                        <span class="font-semibold text-on-surface">{{ task.created_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-outline">Last Updated</span>
+                        <span class="font-semibold text-on-surface">{{ task.updated_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Shortcuts -->
+            <div class="bg-surface-container-low/40 rounded-3xl border border-outline-variant/30 p-5 space-y-2 text-xs">
+                <p class="font-bold text-on-surface text-xs uppercase tracking-wider mb-2">Shortcuts</p>
+                <a href="{% url 'kanban_board' %}" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-white transition bg-transparent group">
+                    <span class="text-on-surface group-hover:text-primary font-medium">Open in Kanban View</span>
+                    <span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+                <a href="{% url 'task_create' %}" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-white transition bg-transparent group">
+                    <span class="text-on-surface group-hover:text-primary font-medium">Create Related Task</span>
+                    <span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

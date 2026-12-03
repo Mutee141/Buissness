@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign Up | NexaOps</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#e1e3e4",
+                    "secondary-fixed-dim": "#a1cde3",
+                    "on-surface": "#191c1d",
+                    "on-primary-container": "#006d3e",
+                    "primary-container": "#86efac",
+                    "inverse-surface": "#2e3132",
+                    "on-secondary-fixed-variant": "#1e4c5f",
+                    "tertiary-fixed": "#f9e287",
+                    "inverse-primary": "#73db9a",
+                    "tertiary": "#6e5e0d",
+                    "on-primary": "#ffffff",
+                    "surface-variant": "#e1e3e4",
+                    "surface": "#f8f9fa",
+                    "surface-tint": "#006d3e",
+                    "on-error": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed": "#bee9ff",
+                    "on-tertiary-fixed": "#221b00",
+                    "on-secondary-fixed": "#001f2a",
+                    "surface-container-lowest": "#ffffff",
+                    "primary": "#006d3e",
+                    "surface-container": "#edeeef",
+                    "background": "#f8f9fa",
+                    "primary-fixed": "#8ff8b4",
+                    "surface-container-low": "#f3f4f5",
+                    "on-secondary-container": "#3d687c",
+                    "secondary-container": "#bae6fd",
+                    "surface-bright": "#f8f9fa",
+                    "outline-variant": "#bdcabe",
+                    "tertiary-container": "#f0d97f",
+                    "on-tertiary-container": "#6e5e0e",
+                    "on-primary-fixed-variant": "#00522d",
+                    "on-tertiary-fixed-variant": "#534600",
+                    "inverse-on-surface": "#f0f1f2",
+                    "secondary": "#396477",
+                    "tertiary-fixed-dim": "#dcc66e",
+                    "on-tertiary": "#ffffff",
+                    "surface-dim": "#d9dadb",
+                    "on-error-container": "#93000a",
+                    "surface-container-high": "#e7e8e9",
+                    "primary-fixed-dim": "#73db9a",
+                    "on-surface-variant": "#3e4a40",
+                    "error": "#ba1a1a",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed": "#00210f",
+                    "outline": "#6e7a70",
+                    "on-background": "#191c1d"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "gutter": "24px",
+                    "sm": "8px",
+                    "margin-edge": "32px",
+                    "md": "16px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "xl": "48px"
+            },
+            "fontFamily": {
+                    "body-sm": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .ambient-shadow {
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top Navigation Bar -->
+<header class="bg-surface dark:bg-background shadow-sm w-full top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-edge py-md max-w-7xl mx-auto">
+<a href="{% url 'landing_home' %}" class="flex items-center gap-2 cursor-pointer active:opacity-70">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">NexaOps</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+    <a href="{% url 'landing_home' %}" class="font-body-md text-body-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200">Home</a>
+    <a href="{% url 'landing_about' %}" class="font-body-md text-body-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200">About</a>
+    <a href="{% url 'landing_contact' %}" class="font-body-md text-body-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200">Contact</a>
+</nav>
+<div class="flex items-center gap-4">
+    {% if request.user.is_authenticated %}
+        <a class="font-body-md text-body-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="{% url 'dashboard_home' %}">Dashboard</a>
+    {% else %}
+        <a class="font-body-md text-body-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="{% url 'account_login' %}">Sign In</a>
+        <a class="bg-primary text-on-primary px-4 py-2 rounded-xl font-body-md text-body-md font-medium hover:opacity-90 transition-opacity" href="{% url 'account_signup' %}">Get Started</a>
+    {% endif %}
+</div>
+</div>
+</header>
+<!-- Main Registration Section -->
+<main class="flex-grow flex items-stretch">
+<div class="flex flex-col lg:flex-row w-full">
+<!-- Left Column: Visual Brand Area -->
+<div class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary-container via-surface to-secondary-container items-center justify-center p-xl">
+<div class="relative z-10 text-center max-w-md">
+<div class="mb-lg inline-flex p-4 rounded-full bg-white/40 backdrop-blur-md ambient-shadow">
+<span class="material-symbols-outlined text-primary text-5xl" style="font-variation-settings: 'FILL' 1;">insights</span>
+</div>
+<h2 class="font-display-lg text-display-lg text-on-primary-fixed-variant mb-md leading-tight">AI-Powered Business Operations Platform</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-xl opacity-90">Manage tasks, projects, employees, meetings and documents with the power of AI. Built for modern teams.</p>
+<!-- Decorative Graphic -->
+<div class="relative w-full aspect-square max-w-sm mx-auto">
+<div class="absolute inset-0 bg-white/30 backdrop-blur-sm rounded-3xl rotate-6 transform transition-transform hover:rotate-3 duration-500 ambient-shadow border border-white/40"></div>
+<div class="absolute inset-0 bg-cover bg-center rounded-3xl ambient-shadow -rotate-3 transform transition-transform hover:-rotate-1 duration-500 overflow-hidden" style="background-image: url('{% static 'images/screen.png' %}')">
+</div>
+</div>
+</div>
+<!-- Background Decoration -->
+<div class="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl opacity-60"></div>
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-secondary/10 rounded-full blur-3xl opacity-60"></div>
+</div>
+<!-- Right Column: Registration Form Area -->
+<div class="w-full lg:w-1/2 flex items-center justify-center p-lg md:p-xl bg-surface">
+<div class="w-full max-w-md">
+<div class="mb-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Contact Us</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">We would love to hear from you. Fill out the form below and we'll get in touch.</p>
+</div>
+{% if messages %}
+    {% for message in messages %}
+        <div class="mb-4 p-4 rounded-xl bg-primary-container text-on-primary-container">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+<form class="space-y-md" action="{% url 'landing_contact' %}" method="post">
+{% csrf_token %}
+<!-- Full Name -->
+<div class="space-y-base">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block" for="name">Full Name</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline">person</span>
+<input class="w-full pl-xl pr-md py-md bg-surface-container-low border-transparent focus:border-secondary focus:ring-0 rounded-xl transition-all font-body-md text-body-md" id="name" name="name" placeholder="John Doe" required type="text"/>
+</div>
+</div>
+<!-- Email -->
+<div class="space-y-base">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block" for="email">Email</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline">mail</span>
+<input class="w-full pl-xl pr-md py-md bg-surface-container-low border-transparent focus:border-secondary focus:ring-0 rounded-xl transition-all font-body-md text-body-md" id="email" name="email" placeholder="john@company.com" required type="email"/>
+</div>
+</div>
+<!-- Message -->
+<div class="space-y-base">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block" for="message">Message</label>
+<textarea class="w-full px-md py-md bg-surface-container-low border-transparent focus:border-secondary focus:ring-0 rounded-xl transition-all font-body-md text-body-md" id="message" name="message" placeholder="How can we help you?" required rows="4"></textarea>
+</div>
+<!-- Submit Button -->
+<button class="w-full bg-primary text-on-primary py-md px-lg rounded-xl font-body-md font-bold text-body-md hover:opacity-90 active:scale-[0.98] transition-all ambient-shadow flex justify-center items-center gap-2 group" type="submit">
+                            Send Message
+                            <span class="material-symbols-outlined text-md group-hover:translate-x-1 transition-transform">send</span>
+</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Shared Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-dim w-full py-xl px-margin-edge flex flex-col md:flex-row justify-between items-center gap-md mt-auto">
+<div class="flex flex-col items-center md:items-start gap-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+<span class="font-headline-md text-headline-md font-bold text-primary">NexaOps</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 NexaOps. All rights reserved.</p>
+</div>
+<nav class="flex flex-wrap justify-center gap-md md:gap-lg">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-200" href="{% url 'landing_about' %}">About Us</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-200" href="{% url 'landing_contact' %}">Contact</a>
+</nav>
+</footer>
+<!-- Interactive Logic -->
+<script>
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                const icon = input.parentElement.querySelector('.material-symbols-outlined');
+                if (icon) icon.style.color = '#006d3e';
+            });
+            input.addEventListener('blur', () => {
+                const icon = input.parentElement.querySelector('.material-symbols-outlined');
+                if (icon) icon.style.color = '#6e7a70';
+            });
+        });
+    </script>
+</body></html>

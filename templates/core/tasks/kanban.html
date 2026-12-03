@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}Kanban Board — NexaOps{% endblock %}
+{% block page_title %}Kanban Board{% endblock %}
+
+{% block extra_head %}
+<style>
+    .kanban-col {
+        min-height: 480px;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .kanban-col.drag-over {
+        background: rgba(0, 109, 62, 0.05);
+        border-color: #006d3e !important;
+    }
+    .kanban-card {
+        cursor: grab;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        user-select: none;
+    }
+    .kanban-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.08);
+    }
+    .kanban-card.dragging {
+        opacity: 0.4;
+        transform: rotate(2deg);
+        cursor: grabbing;
+    }
+    .drop-indicator {
+        height: 3px;
+        border-radius: 2px;
+        background: #006d3e;
+        margin-bottom: 8px;
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Kanban Operations Board</h1>
+            <p class="text-outline text-xs mt-1">Real-time drag-and-drop task progression pipeline</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Project Filter -->
+            <form method="get" class="m-0">
+                <select name="project" onchange="this.form.submit()"
+                    class="border border-outline-variant/40 rounded-xl px-3 py-2 text-xs text-on-surface bg-white focus:outline-none focus:border-primary focus:ring-primary">
+                    <option value="">All Projects</option>
+                    {% for p in projects %}
+                    <option value="{{ p.pk }}" {% if selected_project == p.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ p.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <a href="{% url 'task_list' %}"
+                class="inline-flex items-center gap-1.5 border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white">
+                <span class="material-symbols-outlined text-base">format_list_bulleted</span>
+                <span>List View</span>
+            </a>
+
+            <a href="{% url 'task_create' %}"
+                class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">add</span>
+                <span>New Task</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Kanban Columns Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+
+        <!-- TO DO -->
+        <div class="bg-surface-container-low/40 rounded-3xl border border-outline-variant/30 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-white/70 border-b border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <span class="text-xs font-bold text-on-surface">To Do</span>
+                </div>
+                <span class="text-[11px] font-bold text-outline bg-surface-container px-2 py-0.5 rounded-full col-count">{{ todo.count }}</span>
+            </div>
+            <div class="kanban-col p-3 space-y-2.5" data-status="todo" id="col-todo">
+                <div class="drop-indicator" id="ind-todo"></div>
+                {% for task in todo %}
+                    {% include 'core/tasks/kanban_card.html' %}
+                {% empty %}
+                <div class="text-center py-10 text-outline">
+                    <span class="material-symbols-outlined text-3xl mb-1 text-outline">inbox</span>
+                    <p class="text-xs">No tasks</p>
+                </div>
+                {% endfor %}
+                <a href="{% url 'task_create' %}" class="w-full py-2 border-1.5 border-dashed border-outline-variant/40 rounded-2xl text-outline hover:text-primary hover:border-primary hover:bg-primary-container/20 text-xs font-semibold flex items-center justify-center gap-1 transition-colors add-task-btn">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>Add Task</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- IN PROGRESS -->
+        <div class="bg-surface-container-low/40 rounded-3xl border border-outline-variant/30 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-white/70 border-b border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                    <span class="text-xs font-bold text-on-surface">In Progress</span>
+                </div>
+                <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full col-count">{{ in_progress.count }}</span>
+            </div>
+            <div class="kanban-col p-3 space-y-2.5" data-status="in_progress" id="col-in_progress">
+                <div class="drop-indicator" id="ind-in_progress"></div>
+                {% for task in in_progress %}
+                    {% include 'core/tasks/kanban_card.html' %}
+                {% empty %}
+                <div class="text-center py-10 text-outline">
+                    <span class="material-symbols-outlined text-3xl mb-1 text-outline">pending_actions</span>
+                    <p class="text-xs">None active</p>
+                </div>
+                {% endfor %}
+                <a href="{% url 'task_create' %}" class="w-full py-2 border-1.5 border-dashed border-outline-variant/40 rounded-2xl text-outline hover:text-primary hover:border-primary hover:bg-primary-container/20 text-xs font-semibold flex items-center justify-center gap-1 transition-colors add-task-btn">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>Add Task</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- IN REVIEW -->
+        <div class="bg-surface-container-low/40 rounded-3xl border border-outline-variant/30 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-white/70 border-b border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span class="text-xs font-bold text-on-surface">In Review</span>
+                </div>
+                <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full col-count">{{ review.count }}</span>
+            </div>
+            <div class="kanban-col p-3 space-y-2.5" data-status="review" id="col-review">
+                <div class="drop-indicator" id="ind-review"></div>
+                {% for task in review %}
+                    {% include 'core/tasks/kanban_card.html' %}
+                {% empty %}
+                <div class="text-center py-10 text-outline">
+                    <span class="material-symbols-outlined text-3xl mb-1 text-outline">rate_review</span>
+                    <p class="text-xs">No reviews</p>
+                </div>
+                {% endfor %}
+                <a href="{% url 'task_create' %}" class="w-full py-2 border-1.5 border-dashed border-outline-variant/40 rounded-2xl text-outline hover:text-primary hover:border-primary hover:bg-primary-container/20 text-xs font-semibold flex items-center justify-center gap-1 transition-colors add-task-btn">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>Add Task</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- DONE -->
+        <div class="bg-surface-container-low/40 rounded-3xl border border-outline-variant/30 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-white/70 border-b border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    <span class="text-xs font-bold text-on-surface">Completed</span>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full col-count">{{ done.count }}</span>
+            </div>
+            <div class="kanban-col p-3 space-y-2.5" data-status="done" id="col-done">
+                <div class="drop-indicator" id="ind-done"></div>
+                {% for task in done %}
+                    {% include 'core/tasks/kanban_card.html' %}
+                {% empty %}
+                <div class="text-center py-10 text-outline">
+                    <span class="material-symbols-outlined text-3xl mb-1 text-outline">task_alt</span>
+                    <p class="text-xs">No completed tasks</p>
+                </div>
+                {% endfor %}
+                <a href="{% url 'task_create' %}" class="w-full py-2 border-1.5 border-dashed border-outline-variant/40 rounded-2xl text-outline hover:text-primary hover:border-primary hover:bg-primary-container/20 text-xs font-semibold flex items-center justify-center gap-1 transition-colors add-task-btn">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>Add Task</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"
+    class="fixed bottom-6 right-6 bg-on-surface text-surface text-xs px-4 py-3 rounded-2xl shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none flex items-center gap-2 z-50">
+    <span class="material-symbols-outlined text-primary-container text-base">check_circle</span>
+    <span id="toast-msg" class="font-medium">Task updated</span>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const CSRF = '{{ csrf_token }}';
+    let draggedCard = null;
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.style.opacity = '1';
+        setTimeout(() => { t.style.opacity = '0'; }, 2500);
+    }
+
+    function updateCount(colId) {
+        const col = document.getElementById('col-' + colId);
+        if (!col) return;
+        const cards = col.querySelectorAll('.kanban-card').length;
+        const header = col.closest('.rounded-3xl').querySelector('.col-count');
+        if (header) header.textContent = cards;
+    }
+
+    document.addEventListener('dragstart', e => {
+        const card = e.target.closest('.kanban-card');
+        if (!card) return;
+        draggedCard = card;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', card.dataset.taskId);
+    });
+
+    document.addEventListener('dragend', e => {
+        const card = e.target.closest('.kanban-card');
+        if (card) card.classList.remove('dragging');
+        document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+        draggedCard = null;
+    });
+
+    document.querySelectorAll('.kanban-col').forEach(col => {
+        col.addEventListener('dragover', e => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            col.classList.add('drag-over');
+        });
+
+        col.addEventListener('dragleave', e => {
+            if (!col.contains(e.relatedTarget)) {
+                col.classList.remove('drag-over');
+            }
+        });
+
+        col.addEventListener('drop', async e => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            if (!draggedCard) return;
+
+            const taskId = draggedCard.dataset.taskId;
+            const newStatus = col.dataset.status;
+            const oldStatus = draggedCard.dataset.status;
+
+            if (newStatus === oldStatus) return;
+
+            const addBtn = col.querySelector('.add-task-btn');
+            col.insertBefore(draggedCard, addBtn);
+            draggedCard.dataset.status = newStatus;
+
+            const badge = draggedCard.querySelector('.status-badge');
+            const labels = {
+                'todo': ['bg-gray-100 text-gray-700', 'To Do'],
+                'in_progress': ['bg-blue-50 text-blue-800 border border-blue-200', 'In Progress'],
+                'review': ['bg-amber-50 text-amber-800 border border-amber-200', 'In Review'],
+                'done': ['bg-emerald-50 text-emerald-800 border border-emerald-200', 'Done'],
+            };
+            if (badge && labels[newStatus]) {
+                badge.className = 'status-badge text-[10px] px-2 py-0.5 rounded-full font-bold ' + labels[newStatus][0];
+                badge.textContent = labels[newStatus][1];
+            }
+
+            col.querySelectorAll('.text-center').forEach(el => el.remove());
+
+            updateCount(oldStatus);
+            updateCount(newStatus);
+
+            try {
+                const res = await fetch(`/tasks/${taskId}/status/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': CSRF,
+                    },
+                    body: JSON.stringify({ status: newStatus }),
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`Status changed to ${data.status}`);
+                } else {
+                    showToast('Failed to update status');
+                }
+            } catch {
+                showToast('Network error while saving');
+            }
+        });
+    });
+</script>
+{% endblock %}

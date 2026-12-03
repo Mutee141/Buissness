@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Upload Document — NexaOps{% endblock %}
+{% block page_title %}Upload Document{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto space-y-6">
+
+    <div class="flex items-center gap-3">
+        <a href="{% url 'document_list' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Upload Document</h1>
+            <p class="text-outline text-xs">Add files to your cloud repository for AI search and team sharing</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    Document Title <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="title" required placeholder="e.g. Q3 Strategic Operations Review"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Category</label>
+                <select name="category"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    <option value="general">General</option>
+                    <option value="hr">HR & People</option>
+                    <option value="finance">Finance & Billing</option>
+                    <option value="legal">Legal & Compliance</option>
+                    <option value="technical">Technical Specs</option>
+                    <option value="policy">Policy & Security</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Description</label>
+                <textarea name="description" rows="3" placeholder="Brief summary of what this document covers…"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    File Attachment <span class="text-red-500">*</span>
+                </label>
+                <div class="border-2 border-dashed border-outline-variant/40 hover:border-primary bg-surface-container-lowest/60 hover:bg-primary-container/10 rounded-2xl p-6 text-center transition cursor-pointer group"
+                    onclick="document.getElementById('file-input').click()">
+                    <span class="material-symbols-outlined text-3xl text-outline group-hover:text-primary mb-2 transition-colors">cloud_upload</span>
+                    <p class="text-xs font-bold text-on-surface">Click to select file or drag and drop</p>
+                    <p class="text-[11px] text-outline mt-1">PDF, Word DOCX, Excel XLSX, Images up to 25MB</p>
+                    <input type="file" id="file-input" name="file" required class="hidden"
+                        onchange="document.getElementById('file-name').textContent = this.files[0]?.name || ''">
+                </div>
+                <p id="file-name" class="text-xs text-primary mt-2 text-center font-bold font-mono"></p>
+            </div>
+
+            <div class="flex gap-3 pt-4 border-t border-outline-variant/20">
+                <button type="submit"
+                    class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">cloud_upload</span>
+                    <span>Upload Document</span>
+                </button>
+                <a href="{% url 'document_list' %}"
+                    class="flex-1 text-center border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing & Plans — NexaOps</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#006d3e',
+                        'primary-hover': '#00522d',
+                        'primary-container': '#86efac',
+                        secondary: '#396477',
+                        'secondary-container': '#bae6fd',
+                        tertiary: '#6e5e0d',
+                        surface: '#f8f9fa',
+                        'on-surface': '#191c1d',
+                        'on-surface-variant': '#3e4a40',
+                        outline: '#6e7a70',
+                        'outline-variant': '#bdcabe',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface min-h-screen">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white/85 backdrop-blur-md border-b border-outline-variant/30 px-6 sm:px-10 py-4 flex items-center justify-between sticky top-0 z-40">
+        <a href="{% url 'landing_home' %}" class="flex items-center gap-2.5">
+            <div class="w-9 h-9 bg-primary text-white rounded-xl flex items-center justify-center shadow-md">
+                <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">lightbulb</span>
+            </div>
+            <span class="font-bold text-lg text-on-surface tracking-tight">Nexa<span class="text-primary">Ops</span></span>
+        </a>
+        <div class="flex items-center gap-3">
+            {% if user.is_authenticated %}
+            <a href="{% url 'billing_dashboard' %}" class="text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors">My Billing</a>
+            <a href="{% url 'dashboard_home' %}" class="bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">Dashboard</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors">Sign in</a>
+            <a href="{% url 'account_signup' %}" class="bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <div class="text-center py-16 px-4 max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-primary-container/40 text-primary text-xs font-bold px-3.5 py-1.5 rounded-full mb-6 border border-primary/20">
+            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+            <span>Enterprise Operations Intelligence</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-on-surface mb-4 tracking-tight">Predictable, transparent plans</h1>
+        <p class="text-on-surface-variant text-base sm:text-lg max-w-xl mx-auto">Scale your projects, team members, and autonomous AI workflows with flexible subscription tiers.</p>
+    </div>
+
+    <!-- Pricing Cards Grid -->
+    <div class="max-w-6xl mx-auto px-4 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+            <!-- FREE STARTER -->
+            <div class="bg-white rounded-3xl border border-outline-variant/40 p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                <div>
+                    <div class="w-10 h-10 bg-surface-container rounded-xl flex items-center justify-center mb-4 text-on-surface-variant">
+                        <span class="material-symbols-outlined">eco</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-on-surface">Starter</h2>
+                    <p class="text-outline text-xs mt-1">Essential tools for individual freelancers</p>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="text-4xl font-extrabold text-on-surface">$0</span>
+                        <span class="text-outline text-xs font-medium">/ month</span>
+                    </div>
+
+                    <div class="space-y-3 my-8 text-xs text-on-surface-variant">
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Up to 3 users</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> 5 active projects</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Task boards & calendar</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> 1 GB cloud storage</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> 25 AI queries / month</div>
+                        <div class="flex items-center gap-2.5 text-outline opacity-60"><span class="material-symbols-outlined text-base">cancel</span> Advanced analytics</div>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                    {% if user.subscription.plan == 'free' %}
+                    <div class="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-surface-container text-outline">
+                        Current Plan
+                    </div>
+                    {% else %}
+                    <a href="{% url 'billing_dashboard' %}" class="block w-full text-center border border-outline-variant/60 text-on-surface hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-bold transition">
+                        Manage Plan
+                    </a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'account_signup' %}" class="block w-full text-center border border-outline-variant/60 text-on-surface hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-bold transition">
+                    Start Free
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- PRO (FEATURED) -->
+            <div class="bg-gradient-to-b from-primary to-emerald-950 text-white rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden transform md:-translate-y-2">
+                <div class="absolute top-4 right-4 bg-white/20 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
+                    Recommended
+                </div>
+                <div>
+                    <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-white">rocket_launch</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-white">Pro Operations</h2>
+                    <p class="text-emerald-100/80 text-xs mt-1">High velocity workflow for scaling teams</p>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="text-4xl font-extrabold text-white">$29</span>
+                        <span class="text-emerald-200 text-xs font-medium">/ month</span>
+                    </div>
+
+                    <div class="space-y-3 my-8 text-xs text-white">
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> Up to 25 team members</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> Unlimited projects & tasks</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> Full AI tools suite & summaries</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> 50 GB high-speed storage</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> 500 AI credits / month</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary-fixed">check_circle</span> Executive Analytics & Gantt</div>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                    {% if user.subscription.plan == 'pro' %}
+                    <div class="w-full text-center bg-white/20 text-white py-2.5 rounded-xl text-xs font-bold">
+                        Current Plan ✓
+                    </div>
+                    {% else %}
+                    <a href="{% url 'create_checkout' 'pro' %}" class="block w-full text-center bg-white text-primary hover:bg-emerald-50 py-3 rounded-xl text-xs font-extrabold transition shadow-lg active:scale-95">
+                        Upgrade to Pro →
+                    </a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'account_signup' %}" class="block w-full text-center bg-white text-primary hover:bg-emerald-50 py-3 rounded-xl text-xs font-extrabold transition shadow-lg active:scale-95">
+                    Get Started with Pro →
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- ENTERPRISE -->
+            <div class="bg-white rounded-3xl border border-outline-variant/40 p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                <div>
+                    <div class="w-10 h-10 bg-secondary-container/40 rounded-xl flex items-center justify-center mb-4 text-secondary">
+                        <span class="material-symbols-outlined">apartment</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-on-surface">Enterprise</h2>
+                    <p class="text-outline text-xs mt-1">Custom control and unlimited throughput</p>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="text-4xl font-extrabold text-on-surface">$99</span>
+                        <span class="text-outline text-xs font-medium">/ month</span>
+                    </div>
+
+                    <div class="space-y-3 my-8 text-xs text-on-surface-variant">
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Unlimited team members</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Unlimited projects & storage</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Dedicated AI models & capacity</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Enterprise SSO, SAML & 2FA</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> Audit log export & compliance</div>
+                        <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-primary">check_circle</span> 24/7 dedicated support SLA</div>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                    {% if user.subscription.plan == 'enterprise' %}
+                    <div class="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-surface-container text-outline">
+                        Current Plan ✓
+                    </div>
+                    {% else %}
+                    <a href="{% url 'create_checkout' 'enterprise' %}" class="block w-full text-center bg-secondary hover:opacity-90 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                        Upgrade to Enterprise →
+                    </a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'account_signup' %}" class="block w-full text-center bg-secondary hover:opacity-90 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                    Get Enterprise →
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="mt-16 max-w-2xl mx-auto space-y-4">
+            <h2 class="text-2xl font-bold text-on-surface text-center mb-6">Frequently Asked Questions</h2>
+            <div class="bg-white rounded-2xl border border-outline-variant/30 p-5 shadow-xs">
+                <p class="font-bold text-sm text-on-surface mb-1">Can I change or cancel my plan anytime?</p>
+                <p class="text-outline text-xs leading-relaxed">Yes. You can upgrade, downgrade, or cancel your subscription at any time from your Billing Settings page.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-outline-variant/30 p-5 shadow-xs">
+                <p class="font-bold text-sm text-on-surface mb-1">What payment methods are supported?</p>
+                <p class="text-outline text-xs leading-relaxed">We process secure payments via Stripe, supporting all major credit cards, Apple Pay, Google Pay, and bank transfers for Enterprise accounts.</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

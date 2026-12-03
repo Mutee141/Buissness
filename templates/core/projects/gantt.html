@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} — Gantt Timeline{% endblock %}
+{% block page_title %}Gantt Timeline{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.css">
+<script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
+<style>
+    .gantt .bar { fill: #006d3e; }
+    .gantt .bar-progress { fill: #00522d; }
+    .gantt .bar-invalid { fill: #e2e8f0; }
+    .gantt .bar-label { fill: #fff; font-size: 11px; font-weight: 600; font-family: 'Inter', sans-serif; }
+    .gantt .bar-label.big { fill: #191c1d; }
+    .gantt .today-highlight { fill: rgba(0, 109, 62, 0.08); opacity: 1; }
+    .gantt .grid-header { fill: #f8f9fa; }
+    .gantt .lower-text, .gantt .upper-text { font-family: 'Inter', sans-serif; fill: #6e7a70; font-size: 11px; }
+    .gantt .tick { stroke: #bdcabe; }
+    .gantt .row-line { stroke: #f1f5f9; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header Navigation & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'project_detail' project.pk %}"
+                class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-on-surface">{{ project.name }} — Gantt Schedule</h1>
+                <p class="text-outline text-xs">Visual timeline and task progression dependencies</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="flex bg-white p-1 rounded-2xl border border-outline-variant/40 shadow-xs">
+                <button onclick="changeMode('Day')" id="btn-Day" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-outline hover:text-on-surface">Day</button>
+                <button onclick="changeMode('Week')" id="btn-Week" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-primary text-white shadow-xs">Week</button>
+                <button onclick="changeMode('Month')" id="btn-Month" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-outline hover:text-on-surface">Month</button>
+            </div>
+            <a href="{% url 'project_detail' project.pk %}"
+                class="inline-flex items-center gap-1.5 border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white">
+                <span class="material-symbols-outlined text-base">dashboard</span>
+                <span>Overview</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Gantt Chart Container Card -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 overflow-hidden">
+        <div id="gantt" class="overflow-x-auto min-h-[350px]"></div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const rawTasks = {{ tasks_json|safe }};
+    let gantt = null;
+
+    if (rawTasks && rawTasks.length > 0) {
+        gantt = new Gantt("#gantt", rawTasks, {
+            view_mode: 'Week',
+            date_format: 'YYYY-MM-DD',
+            on_click: function (task) {
+                if (task.id) {
+                    window.location.href = `/tasks/${task.id}/`;
+                }
+            },
+        });
+    } else {
+        document.getElementById('gantt').innerHTML = `
+            <div class="py-20 text-center text-outline">
+                <span class="material-symbols-outlined text-4xl mb-2">event_busy</span>
+                <p class="font-bold text-on-surface text-sm">No scheduled tasks found</p>
+                <p class="text-xs text-outline mt-1">Add tasks with due dates to visualize your project timeline.</p>
+            </div>
+        `;
+    }
+
+    function changeMode(mode) {
+        if (!gantt) return;
+        gantt.change_view_mode(mode);
+        ['Day', 'Week', 'Month'].forEach(m => {
+            const btn = document.getElementById('btn-' + m);
+            if (btn) {
+                if (m === mode) {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-primary text-white shadow-xs';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition text-outline hover:text-on-surface';
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

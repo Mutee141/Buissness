@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Organizational Hierarchy & Roles — NexaOps{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Header Banner -->
+    <div class="rounded-2xl bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-700 p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-3">
+                <i class="fa-solid fa-sitemap"></i> Enterprise Role Architecture
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Organizational Hierarchy &amp; Authority Chain</h1>
+            <p class="text-emerald-100 mt-1 text-sm sm:text-base">
+                Top-down strategic command and role-based execution from CTO to Project Managers, Team Leads, and Employees.
+            </p>
+        </div>
+        {% if can_manage_hierarchy %}
+        <div class="flex flex-wrap gap-3">
+            <button onclick="document.getElementById('addMemberModal').classList.remove('hidden')"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm shadow transition cursor-pointer">
+                <i class="fa-solid fa-user-plus"></i> + Add Role Member
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 4-Tier Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl border-2 border-emerald-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">TIER 1</span>
+                <span class="text-xs font-semibold text-emerald-700">{{ ctos.count }} Active</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">CTO (Executive)</h3>
+            <p class="text-xs text-slate-500 mt-1">Full system access, check &amp; balance, role governance, billing &amp; analytics.</p>
+        </div>
+
+        <div class="rounded-2xl border-2 border-sky-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">TIER 2</span>
+                <span class="text-xs font-semibold text-sky-700">{{ project_managers.count }} Active</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Project Manager</h3>
+            <p class="text-xs text-slate-500 mt-1">Assigns projects, oversees sprints, roadmaps &amp; manages their Team Leads.</p>
+        </div>
+
+        <div class="rounded-2xl border-2 border-amber-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">TIER 3</span>
+                <span class="text-xs font-semibold text-amber-700">{{ team_leads.count }} Active</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Team Lead</h3>
+            <p class="text-xs text-slate-500 mt-1">Reports to PM, mentors squad, clears blockers &amp; oversees assigned Employees.</p>
+        </div>
+
+        <div class="rounded-2xl border-2 border-teal-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">TIER 4</span>
+                <span class="text-xs font-semibold text-teal-700">{{ employees.count }} Active</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Employees</h3>
+            <p class="text-xs text-slate-500 mt-1">Report to Team Lead, execute tasks, daily workflows &amp; time logging.</p>
+        </div>
+    </div>
+
+    <!-- Workforce Directory & Role Assignment Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Workforce Directory &amp; Reporting Lines</h2>
+                <p class="text-xs text-slate-500">Each Project Manager has their own Team Leads, and Employees report to their assigned Team Lead.</p>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="px-6 py-3 text-left font-semibold">Member</th>
+                        <th class="px-6 py-3 text-left font-semibold">Role</th>
+                        <th class="px-6 py-3 text-left font-semibold">Status</th>
+                        <th class="px-6 py-3 text-left font-semibold">Reports To</th>
+                        {% if can_manage_hierarchy %}
+                        <th class="px-6 py-3 text-right font-semibold">Quick Role</th>
+                        <th class="px-6 py-3 text-right font-semibold">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for member in all_users %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-6 py-4">
+                            <div class="font-semibold text-slate-900">{{ member.get_full_name }}</div>
+                            <div class="text-xs text-slate-500">{{ member.email }}{% if member.job_title %} · {{ member.job_title }}{% endif %}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+                                {% if member.is_cto %}bg-emerald-100 text-emerald-800
+                                {% elif member.is_project_manager %}bg-sky-100 text-sky-800
+                                {% elif member.is_team_lead %}bg-amber-100 text-amber-800
+                                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ member.get_role_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if member.is_active %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">
+                            {% if member.reports_to %}
+                                <span class="font-medium text-slate-800">{{ member.reports_to.get_full_name }}</span>
+                                <span class="text-xs text-slate-400">({{ member.reports_to.get_role_display }})</span>
+                            {% else %}
+                                <span class="text-xs text-slate-400">— Top Level —</span>
+                            {% endif %}
+                        </td>
+                        {% if can_manage_hierarchy %}
+                        <td class="px-6 py-4 text-right">
+                            <form method="post" action="{% url 'assign_role_member' %}" class="inline-flex items-center gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="user_id" value="{{ member.pk }}">
+                                <select name="role" class="rounded-lg border border-slate-300 text-xs px-2 py-1.5 bg-white">
+                                    {% for val, label in role_choices %}
+                                    <option value="{{ val }}" {% if member.role == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="reports_to" class="rounded-lg border border-slate-300 text-xs px-2 py-1.5 bg-white">
+                                    <option value="">— No Supervisor —</option>
+                                    {% for sup in all_users %}
+                                        {% if sup.pk != member.pk %}
+                                        <option value="{{ sup.pk }}" {% if member.reports_to_id == sup.pk %}selected{% endif %}>
+                                            {{ sup.get_full_name }} ({{ sup.get_role_display }})
+                                        </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                                    Save
+                                </button>
+                            </form>
+                        </td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button"
+                                        onclick="openEditModal('{{ member.pk }}', '{{ member.first_name|escapejs }}', '{{ member.last_name|escapejs }}', '{{ member.email|escapejs }}', '{{ member.phone|escapejs }}', '{{ member.job_title|escapejs }}', '{{ member.role|escapejs }}', '{{ member.reports_to_id|default:'' }}')"
+                                        class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                                    Edit
+                                </button>
+                                {% if member.pk != request.user.pk %}
+                                <form method="post" action="{% url 'toggle_user_active' member.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer {% if member.is_active %}bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100{% else %}bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100{% endif %}">
+                                        {% if member.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'delete_role_member' member.pk %}" class="inline"
+                                      onsubmit="return confirm('Are you sure you want to permanently delete {{ member.get_full_name|escapejs }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-semibold cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-slate-500">No users found in this scope.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if can_manage_hierarchy %}
+<!-- Add Role Member Modal -->
+<div id="addMemberModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Add &amp; Assign Role Member</h3>
+            <button onclick="document.getElementById('addMemberModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form method="post" action="{% url 'assign_role_member' %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">First Name</label>
+                    <input type="text" name="first_name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
+                    <input type="text" name="last_name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                <input type="email" name="email" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title</label>
+                    <input type="text" name="job_title" placeholder="e.g. Senior Backend Lead" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Password</label>
+                    <input type="text" name="password" value="NexaOps@123" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hierarchy Role</label>
+                    <select name="role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                        {% for val, label in role_choices %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reports To</label>
+                    <select name="reports_to" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                        <option value="">— Top Level —</option>
+                        {% for sup in all_users %}
+                        <option value="{{ sup.pk }}">{{ sup.get_full_name }} ({{ sup.get_role_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('addMemberModal').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+                    Create &amp; Assign
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Edit Role Member Modal -->
+<div id="editMemberModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Edit Member Details</h3>
+            <button onclick="document.getElementById('editMemberModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="editMemberForm" method="post" action="" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">First Name</label>
+                    <input type="text" id="edit_first_name" name="first_name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
+                    <input type="text" id="edit_last_name" name="last_name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="edit_email" name="email" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+                    <input type="text" id="edit_phone" name="phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title</label>
+                <input type="text" id="edit_job_title" name="job_title" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hierarchy Role</label>
+                    <select id="edit_role" name="role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                        {% for val, label in role_choices %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reports To</label>
+                    <select id="edit_reports_to" name="reports_to" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                        <option value="">— Top Level —</option>
+                        {% for sup in all_users %}
+                        <option value="{{ sup.pk }}">{{ sup.get_full_name }} ({{ sup.get_role_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('editMemberModal').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, firstName, lastName, email, phone, jobTitle, role, reportsTo) {
+    document.getElementById('editMemberForm').action = '/hierarchy/member/' + id + '/edit/';
+    document.getElementById('edit_first_name').value = firstName;
+    document.getElementById('edit_last_name').value = lastName;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_phone').value = phone;
+    document.getElementById('edit_job_title').value = jobTitle;
+    document.getElementById('edit_role').value = role;
+    document.getElementById('edit_reports_to').value = reportsTo;
+    document.getElementById('editMemberModal').classList.remove('hidden');
+}
+</script>
+{% endif %}
+{% endblock %}

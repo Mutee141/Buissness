@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}Billing — NexaOps{% endblock %}
+{% block page_title %}Billing & Subscription{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-900">Billing & Subscription</h2>
+        <p class="text-gray-500 text-sm mt-1">Manage your plan and payment history</p>
+    </div>
+    <a href="{% url 'pricing_page' %}"
+        class="border border-gray-200 text-gray-600 hover:bg-gray-50 px-4 py-2.5 rounded-xl text-sm font-medium transition">
+        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> View Pricing
+    </a>
+</div>
+
+<!-- Current plan card -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+    <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-start justify-between mb-5">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center
+                    {% if sub.plan == 'enterprise' %}bg-gray-900
+                    {% elif sub.plan == 'pro' %}bg-indigo-600
+                    {% else %}bg-gray-100{% endif %}">
+                    <i class="fa-solid
+                        {% if sub.plan == 'enterprise' %}fa-building-columns text-white
+                        {% elif sub.plan == 'pro' %}fa-rocket text-white
+                        {% else %}fa-seedling text-gray-500{% endif %}"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-lg">{{ sub.get_plan_display }} Plan</h3>
+                    <p class="text-sm text-gray-400">
+                        {% if sub.plan == 'free' %}Free forever
+                        {% elif sub.plan == 'pro' %}$29/month
+                        {% else %}$99/month{% endif %}
+                    </p>
+                </div>
+            </div>
+            <span class="text-xs px-3 py-1.5 rounded-full font-semibold
+                {% if sub.status == 'active' %}bg-green-100 text-green-700
+                {% elif sub.status == 'past_due' %}bg-red-100 text-red-600
+                {% else %}bg-gray-100 text-gray-500{% endif %}">
+                {{ sub.get_status_display }}
+            </span>
+        </div>
+
+        <!-- Plan limits -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-gray-900">{{ limits.users }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">Users</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-gray-900">{{ limits.projects }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">Projects</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-gray-900">{{ limits.ai_calls }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">AI Calls/mo</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-gray-900">{{ limits.storage }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">Storage</p>
+            </div>
+        </div>
+
+        {% if sub.cancel_at_period_end %}
+        <div
+            class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-sm text-amber-700 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Your subscription will be cancelled at the end of the billing period.
+        </div>
+        {% endif %}
+ 
+        <!-- Action buttons -->
+        <div class="flex gap-3">
+            {% if sub.plan == 'free' %}
+            <div
+                class="flex-1 text-center bg-brand-accentYellow text-gray-900 py-2.5 rounded-xl text-sm font-semibold cursor-default">
+                <i class="fa-solid fa-seedling mr-1"></i> Free Plan
+            </div>
+            <a href="{% url 'create_checkout' 'pro' %}"
+                class="flex-1 text-center bg-gray-900 hover:bg-gray-800 text-white py-2.5 rounded-xl text-sm font-semibold transition">
+                Upgrade to Pro — $29/mo
+            </a>
+            {% elif sub.plan == 'pro' %}
+            <a href="{% url 'create_checkout' 'enterprise' %}"
+                class="flex-1 text-center bg-gray-900 hover:bg-gray-800 text-white py-2.5 rounded-xl text-sm font-semibold transition">
+                <i class="fa-solid fa-arrow-up mr-1"></i> Upgrade to Enterprise — $99/mo
+            </a>
+            {% if not sub.cancel_at_period_end %}
+            <form method="post" action="{% url 'cancel_subscription' %}"
+                onsubmit="return confirm('Cancel your subscription? You can still use Pro until end of billing period.')">
+                {% csrf_token %}
+                <button type="submit"
+                    class="px-4 py-2.5 border border-red-200 text-red-500 hover:bg-red-50 rounded-xl text-sm font-medium transition">
+                    Cancel Plan
+                </button>
+            </form>
+            {% endif %}
+            {% else %}
+            {% if not sub.cancel_at_period_end %}
+            <form method="post" action="{% url 'cancel_subscription' %}"
+                onsubmit="return confirm('Cancel your Enterprise subscription?')">
+                {% csrf_token %}
+                <button type="submit"
+                    class="px-4 py-2.5 border border-red-200 text-red-500 hover:bg-red-50 rounded-xl text-sm font-medium transition">
+                    Cancel Plan
+                </button>
+            </form>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick upgrade tip -->
+    <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white">
+        <i class="fa-solid fa-robot text-3xl mb-3 block opacity-80"></i>
+        <h3 class="font-bold text-lg mb-2">Unlock Full AI Power</h3>
+        <p class="text-indigo-100 text-sm leading-relaxed mb-4">
+            Pro users get 500 AI calls/month, full analytics, unlimited projects, and priority support.
+        </p>
+        <ul class="space-y-2 mb-5">
+            <li class="text-sm text-indigo-100 flex items-center gap-2"><i
+                    class="fa-solid fa-check text-gray-400"></i>AI meeting summaries</li>
+            <li class="text-sm text-indigo-100 flex items-center gap-2"><i
+                    class="fa-solid fa-check text-gray-400"></i>AI email writer</li>
+            <li class="text-sm text-indigo-100 flex items-center gap-2"><i
+                    class="fa-solid fa-check text-gray-400"></i>AI monthly reports</li>
+            <li class="text-sm text-indigo-100 flex items-center gap-2"><i
+                    class="fa-solid fa-check text-gray-400"></i>AI task generator</li>
+        </ul>
+        {% if sub.plan == 'free' %}
+        <a href="{% url 'create_checkout' 'enterprise' %}"
+            class="block text-center bg-white text-gray-700 font-bold py-2.5 rounded-xl text-sm hover:bg-brand-accentYellow/20 transition">
+            Upgrade to Enterprise — $99/mo
+        </a>
+        {% else %}
+        <div class="text-center bg-white/20 py-2.5 rounded-xl text-sm font-medium">
+            ✓ You have full access
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Payment History -->
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h3 class="font-semibold text-gray-800">Payment History</h3>
+    </div>
+    {% if payments %}
+    <div class="divide-y divide-gray-50">
+        {% for payment in payments %}
+        <div class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-receipt text-green-600"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-800">{{ payment.description|default:"NexaOps Subscription"
+                        }}</p>
+                    <p class="text-xs text-gray-400">{{ payment.paid_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-bold text-gray-900">${{ payment.amount }}</span>
+                <span class="text-xs px-2.5 py-1 rounded-full font-medium bg-green-100 text-green-700">
+                    {{ payment.status|capfirst }}
+                </span>
+                {% if payment.invoice_url %}
+                <a href="{{ payment.invoice_url }}" target="_blank"
+                    class="text-xs text-gray-700 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-download"></i> Invoice
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="py-16 text-center">
+        <i class="fa-solid fa-receipt text-4xl text-gray-200 mb-3 block"></i>
+        <p class="text-gray-400 font-medium">No payments yet</p>
+        <p class="text-gray-300 text-sm mt-1">Your payment history will appear here</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

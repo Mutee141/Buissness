@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% block title %}Projects — NexaOps{% endblock %}
+{% block page_title %}Projects Directory{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-9 h-9 rounded-2xl flex items-center justify-center bg-primary-container/40 text-primary shadow-2xs">
+                    <span class="material-symbols-outlined text-lg">domain</span>
+                </div>
+                <h1 class="text-2xl font-bold text-on-surface">Projects Portfolio</h1>
+            </div>
+            <p class="text-outline text-xs ml-12">Organize operational workflows, milestone delivery dates, and team allocation</p>
+        </div>
+        <a href="{% url 'project_create' %}"
+            class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+            <span class="material-symbols-outlined text-base">add</span>
+            <span>New Project</span>
+        </a>
+    </div>
+
+    <!-- 4 KPI Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-primary/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Total Projects</span>
+                <div class="w-8 h-8 rounded-xl bg-primary-container/30 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">folder_open</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-on-surface">{{ total }}</p>
+            <p class="text-[11px] text-outline mt-1">Across all workspace initiatives</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-emerald-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Active</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">bolt</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-primary">{{ active }}</p>
+            <p class="text-[11px] text-emerald-700 font-semibold mt-1">Currently in development</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-slate-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Planning</span>
+                <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">architecture</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-secondary">{{ planning }}</p>
+            <p class="text-[11px] text-outline mt-1">Discovery & scoping</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-teal-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Completed</span>
+                <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">verified</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-teal-700">{{ completed }}</p>
+            <p class="text-[11px] text-teal-700 font-semibold mt-1">Successfully delivered</p>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 flex flex-wrap gap-2 items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="text-[11px] font-bold text-outline uppercase tracking-wider mr-1">Status</span>
+            <a href="{% url 'project_list' %}"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if not selected_status %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                All
+            </a>
+            <a href="?status=planning"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'planning' %}bg-secondary text-white border-secondary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Planning
+            </a>
+            <a href="?status=active"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'active' %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Active
+            </a>
+            <a href="?status=on_hold"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'on_hold' %}bg-amber-600 text-white border-amber-600 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                On Hold
+            </a>
+            <a href="?status=completed"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'completed' %}bg-teal-700 text-white border-teal-700 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Completed
+            </a>
+            <a href="?status=cancelled"
+                class="text-xs px-3 py-1.5 rounded-xl font-semibold border transition {% if selected_status == 'cancelled' %}bg-red-600 text-white border-red-600 shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                Cancelled
+            </a>
+        </div>
+
+        {% if selected_status %}
+        <a href="{% url 'project_list' %}" class="text-xs text-outline hover:text-red-600 flex items-center gap-1 font-semibold transition">
+            <span class="material-symbols-outlined text-sm">close</span>
+            <span>Clear Filter</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Projects Grid Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {% for project in projects %}
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient hover:border-primary/40 transition-all p-6 flex flex-col justify-between group">
+            <div>
+                <!-- Card Header -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold
+                            {% if project.status == 'active' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                            {% elif project.status == 'planning' %}bg-secondary-container/50 text-secondary border border-secondary/20
+                            {% elif project.status == 'on_hold' %}bg-amber-50 text-amber-800 border border-amber-200
+                            {% elif project.status == 'completed' %}bg-teal-50 text-teal-800 border border-teal-200
+                            {% elif project.status == 'cancelled' %}bg-red-50 text-red-800 border border-red-200
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold
+                            {% if project.priority == 'critical' %}bg-red-50 text-red-700 border border-red-200
+                            {% elif project.priority == 'high' %}bg-orange-50 text-orange-700 border border-orange-200
+                            {% elif project.priority == 'medium' %}bg-amber-50 text-amber-700 border border-amber-200
+                            {% else %}bg-surface-container text-outline{% endif %}">
+                            {{ project.get_priority_display }}
+                        </span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center gap-1">
+                        <a href="{% url 'project_gantt' project.pk %}" class="w-7 h-7 rounded-lg text-outline hover:text-secondary hover:bg-surface-container-low flex items-center justify-center transition" title="Gantt Timeline">
+                            <span class="material-symbols-outlined text-base">timeline</span>
+                        </a>
+                        <a href="{% url 'project_edit' project.pk %}" class="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition" title="Edit">
+                            <span class="material-symbols-outlined text-base">edit</span>
+                        </a>
+                        <form method="post" action="{% url 'project_delete' project.pk %}" onsubmit="return confirm('Delete this project permanently?')" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="w-7 h-7 rounded-lg text-outline hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition" title="Delete">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Title & Description -->
+                <a href="{% url 'project_detail' project.pk %}" class="block group-hover:text-primary transition-colors mb-1.5">
+                    <h2 class="font-bold text-on-surface text-sm leading-snug truncate" title="{{ project.name }}">{{ project.name }}</h2>
+                </a>
+                <p class="text-xs text-outline leading-relaxed line-clamp-2 mb-4">
+                    {{ project.description|default:"No operational description defined for this project." }}
+                </p>
+
+                <!-- Task Progress -->
+                <div class="space-y-1.5 mb-4">
+                    <div class="flex justify-between text-[11px] text-outline font-semibold">
+                        <span>Progress</span>
+                        <span>{{ project.tasks.count }} task{{ project.tasks.count|pluralize }}</span>
+                    </div>
+                    <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                        {% if project.tasks.count > 0 %}
+                        <div class="bg-primary h-2 rounded-full transition-all" style="width:{% widthratio project.tasks_done_count project.tasks.count 100 %}%"></div>
+                        {% else %}
+                        <div class="bg-surface-container h-2 rounded-full" style="width:0%"></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Dates Timeline -->
+                <div class="flex items-center gap-3 text-[11px] text-outline mb-4">
+                    {% if project.start_date or project.end_date %}
+                    <span class="flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">calendar_today</span>
+                        <span>{{ project.start_date|date:"M d"|default:"TBD" }} → {{ project.end_date|date:"M d, Y"|default:"TBD" }}</span>
+                    </span>
+                    {% else %}
+                    <span class="italic text-outline">Schedule dates not set</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Footer: Owner & Members -->
+            <div class="pt-4 border-t border-outline-variant/15 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-primary to-secondary text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0">
+                        {{ project.owner.first_name|first|upper|default:project.owner.email|first|upper }}
+                    </div>
+                    <span class="text-[11px] font-semibold text-on-surface truncate max-w-28">{{ project.owner.get_full_name|default:project.owner.email }}</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'project_detail' project.pk %}" class="font-bold text-primary hover:underline inline-flex items-center gap-0.5 text-xs">
+                        <span>Details</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-3 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-16 text-center text-outline">
+            <span class="material-symbols-outlined text-4xl mb-2 text-outline">folder_off</span>
+            <p class="font-bold text-on-surface text-sm mb-1">No projects in this view</p>
+            <p class="text-xs text-outline mb-4">Create your first project to orchestrate team tasks and deadlines.</p>
+            <a href="{% url 'project_create' %}" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">
+                <span class="material-symbols-outlined text-base">add</span>
+                <span>Create Project</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

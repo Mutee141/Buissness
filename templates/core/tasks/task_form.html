@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}{% if task %}Edit{% else %}New{% endif %} Task — NexaOps{% endblock %}
+{% block page_title %}{% if task %}Edit Task{% else %}Create Task{% endif %}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Page Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'task_list' %}" class="w-9 h-9 rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">{% if task %}Edit Task{% else %}Create New Task{% endif %}</h1>
+            <p class="text-outline text-xs">{% if task %}Update task specifications and team assignment{% else %}Add an actionable task to your team backlog{% endif %}</p>
+        </div>
+    </div>
+
+    <form method="post" id="taskForm">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+            <!-- Main Form (2 Cols) -->
+            <div class="lg:col-span-2 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+                
+                <!-- Card Header -->
+                <div class="px-6 py-4 border-b border-outline-variant/20 bg-surface-container-low/40 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-primary-container/40 text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-lg">{% if task %}edit_note{% else %}add_task{% endif %}</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xs font-bold text-on-surface">{% if task %}Task Specification{% else %}New Task Parameters{% endif %}</h2>
+                        <p class="text-[11px] text-outline">Fields marked with <span class="text-red-500 font-bold">*</span> are required</p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-5">
+
+                    <!-- Title -->
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5" for="id_title">
+                            Task Title <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="title" id="id_title" value="{{ task.title|default:'' }}"
+                            placeholder="e.g. Implement OAuth 2.0 Google Workspace Login"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition" required>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5" for="id_desc">
+                            Description & Acceptance Criteria
+                        </label>
+                        <textarea name="description" id="id_desc" rows="4"
+                            placeholder="Add scope details, specifications, API endpoints, or checklists…"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none">{{ task.description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="border-t border-outline-variant/20 pt-4"></div>
+
+                    <!-- Status visual selector -->
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Status Stage</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="statusGrid">
+                            <div class="status-option p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all {% if task.status == 'todo' or not task %}bg-primary text-white border-primary shadow-xs{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="todo" onclick="pickStatus('todo')">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span> To Do
+                            </div>
+                            <div class="status-option p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all {% if task.status == 'in_progress' %}bg-blue-600 text-white border-blue-600 shadow-xs{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="in_progress" onclick="pickStatus('in_progress')">
+                                <span class="w-2 h-2 rounded-full bg-blue-300"></span> In Progress
+                            </div>
+                            <div class="status-option p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all {% if task.status == 'review' %}bg-amber-600 text-white border-amber-600 shadow-xs{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="review" onclick="pickStatus('review')">
+                                <span class="w-2 h-2 rounded-full bg-amber-300"></span> Review
+                            </div>
+                            <div class="status-option p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all {% if task.status == 'done' %}bg-emerald-700 text-white border-emerald-700 shadow-xs{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="done" onclick="pickStatus('done')">
+                                <span class="w-2 h-2 rounded-full bg-emerald-300"></span> Completed
+                            </div>
+                        </div>
+                        <select name="status" class="hidden" id="statusSelect">
+                            <option value="todo" {% if task.status == 'todo' or not task %}selected{% endif %}>To Do</option>
+                            <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                            <option value="review" {% if task.status == 'review' %}selected{% endif %}>In Review</option>
+                            <option value="done" {% if task.status == 'done' %}selected{% endif %}>Done</option>
+                        </select>
+                    </div>
+
+                    <!-- Priority selector -->
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Priority Level</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="priorityPills">
+                            <div class="priority-pill p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all {% if task.priority == 'low' %}bg-slate-700 text-white border-slate-700{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="low" onclick="pickPriority('low')">
+                                <span>⚪</span> Low
+                            </div>
+                            <div class="priority-pill p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all {% if task.priority == 'medium' or not task %}bg-primary text-white border-primary{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="medium" onclick="pickPriority('medium')">
+                                <span>🟡</span> Medium
+                            </div>
+                            <div class="priority-pill p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all {% if task.priority == 'high' %}bg-orange-600 text-white border-orange-600{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="high" onclick="pickPriority('high')">
+                                <span>🟠</span> High
+                            </div>
+                            <div class="priority-pill p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all {% if task.priority == 'critical' %}bg-red-600 text-white border-red-600{% else %}bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}"
+                                data-value="critical" onclick="pickPriority('critical')">
+                                <span>🔴</span> Critical
+                            </div>
+                        </div>
+                        <select name="priority" class="hidden" id="prioritySelect">
+                            <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Low</option>
+                            <option value="medium" {% if task.priority == 'medium' or not task %}selected{% endif %}>Medium</option>
+                            <option value="high" {% if task.priority == 'high' %}selected{% endif %}>High</option>
+                            <option value="critical" {% if task.priority == 'critical' %}selected{% endif %}>Critical</option>
+                        </select>
+                    </div>
+
+                    <div class="border-t border-outline-variant/20 pt-4"></div>
+
+                    <!-- Assignee & Project -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5" for="id_assigned_to">
+                                Assignee
+                            </label>
+                            <select name="assigned_to" id="id_assigned_to"
+                                class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                                <option value="">Unassigned</option>
+                                {% for user in users %}
+                                <option value="{{ user.pk }}" {% if task.assigned_to_id == user.pk %}selected{% endif %}>
+                                    {{ user.get_full_name|default:user.email }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5" for="id_project">
+                                Linked Project
+                            </label>
+                            <select name="project" id="id_project"
+                                class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                                <option value="">No Project Assigned</option>
+                                {% for project in projects %}
+                                <option value="{{ project.pk }}" {% if task.project_id == project.pk %}selected{% endif %}>
+                                    {{ project.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Due Date -->
+                    <div>
+                        <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5" for="id_due_date">
+                            Due Date
+                        </label>
+                        <input type="date" name="due_date" id="id_due_date"
+                            value="{{ task.due_date|date:'Y-m-d'|default:'' }}"
+                            class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3 pt-6 border-t border-outline-variant/20">
+                        <button type="submit"
+                            class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-base">{% if task %}save{% else %}add{% endif %}</span>
+                            <span>{% if task %}Save Changes{% else %}Create Task{% endif %}</span>
+                        </button>
+                        <a href="{% url 'task_list' %}"
+                            class="flex-1 text-center border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                            Cancel
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Tips & Danger Zone (1 Col) -->
+            <div class="space-y-6">
+
+                <!-- Best practices card -->
+                <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 space-y-4">
+                    <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-lg">lightbulb</span>
+                        <span>Best Practices</span>
+                    </div>
+                    <div class="space-y-3 text-xs text-on-surface-variant">
+                        <div class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-base">check</span>
+                            <span>Start titles with an action verb (e.g., "Build", "Refactor", "Review").</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-base">check</span>
+                            <span>Specify clear acceptance criteria in the description.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-base">check</span>
+                            <span>Assign realistic due dates to maintain accurate Gantt and sprint velocity.</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if task %}
+                <!-- Danger Zone -->
+                <div class="bg-red-50/50 rounded-3xl border border-red-200/70 p-6 space-y-4">
+                    <div class="flex items-center gap-2 text-red-700 font-bold text-xs uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-lg">warning</span>
+                        <span>Danger Zone</span>
+                    </div>
+                    <p class="text-xs text-red-700/80 leading-relaxed">Permanently delete this task and all associated comments. This action cannot be reversed.</p>
+                    <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('Permanently delete this task?')">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full bg-white hover:bg-red-50 text-red-600 border border-red-200 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                            <span>Delete Task</span>
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function pickStatus(val) {
+        document.querySelectorAll('#statusGrid .status-option').forEach(el => {
+            const isMatch = el.dataset.value === val;
+            if (isMatch) {
+                el.className = 'status-option p-2.5 rounded-xl border text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all bg-primary text-white border-primary shadow-xs';
+            } else {
+                el.className = 'status-option p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low';
+            }
+        });
+        document.getElementById('statusSelect').value = val;
+    }
+
+    function pickPriority(val) {
+        document.querySelectorAll('#priorityPills .priority-pill').forEach(el => {
+            const isMatch = el.dataset.value === val;
+            const pv = el.dataset.value;
+            if (isMatch) {
+                let colorClass = 'bg-primary text-white border-primary';
+                if (pv === 'critical') colorClass = 'bg-red-600 text-white border-red-600';
+                if (pv === 'high') colorClass = 'bg-orange-600 text-white border-orange-600';
+                if (pv === 'low') colorClass = 'bg-slate-700 text-white border-slate-700';
+                el.className = `priority-pill p-2.5 rounded-xl border text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all ${colorClass}`;
+            } else {
+                el.className = 'priority-pill p-2.5 rounded-xl border border-outline-variant/30 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-all bg-surface-container-low/40 text-on-surface-variant hover:bg-surface-container-low';
+            }
+        });
+        document.getElementById('prioritySelect').value = val;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Team Invites — NexaOps{% endblock %}
+{% block page_title %}Team Invites{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Workspace Team Invites</h1>
+            <p class="text-outline text-xs mt-1">Send secure onboarding invitations to new collaborators</p>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Send Invite Form (1 Col) -->
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 space-y-4">
+            <h2 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2 border-b border-outline-variant/20 pb-3">
+                <span class="material-symbols-outlined text-primary text-base">person_add</span>
+                <span>Send Invitation</span>
+            </h2>
+
+            <form method="post" action="{% url 'send_invite' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        Email Address <span class="text-red-500">*</span>
+                    </label>
+                    <input type="email" name="email" required placeholder="colleague@organization.com"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Role Privileges</label>
+                    <select name="role"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                        <option value="employee">Employee (Standard Access)</option>
+                        <option value="manager">Manager (Team Lead)</option>
+                        <option value="admin">Administrator (Full Access)</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">send</span>
+                    <span>Send Invite</span>
+                </button>
+            </form>
+
+            <div class="p-3.5 bg-primary-container/20 rounded-2xl border border-primary/20 text-xs text-on-surface flex items-start gap-2">
+                <span class="material-symbols-outlined text-primary text-base mt-0.5">info</span>
+                <p class="leading-relaxed text-[11px] text-outline">Invite links expire after 7 days. Recipients will receive an onboarding registration link.</p>
+            </div>
+        </div>
+
+        <!-- Sent Invites Table (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient overflow-hidden">
+            <div class="px-6 py-4 border-b border-outline-variant/20 bg-surface-container-low/40 flex items-center justify-between">
+                <h3 class="font-bold text-xs text-on-surface uppercase tracking-wider">Invitation Log</h3>
+                <span class="text-[11px] font-bold text-outline">{{ invites.count }} invites sent</span>
+            </div>
+
+            <div class="divide-y divide-outline-variant/15 text-xs">
+                {% for invite in invites %}
+                <div class="flex items-center justify-between p-4 hover:bg-surface-container-low/40 transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center flex-shrink-0 text-outline">
+                            <span class="material-symbols-outlined text-base">mail</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-on-surface truncate">{{ invite.email }}</p>
+                            <p class="text-[11px] text-outline">
+                                {{ invite.get_role_display }} • Sent {{ invite.created_at|timesince }} ago
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                        {% if invite.is_used %}
+                        <span class="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">Accepted</span>
+                        {% elif invite.is_expired %}
+                        <span class="text-[10px] bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full font-bold">Expired</span>
+                        {% else %}
+                        <span class="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full font-bold">Pending</span>
+                        {% endif %}
+
+                        {% if not invite.is_used %}
+                        <form method="post" action="{% url 'revoke_invite' invite.pk %}" onsubmit="return confirm('Revoke this invite link?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-outline hover:text-red-600 transition" title="Revoke">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-12 text-center text-outline">
+                    <span class="material-symbols-outlined text-4xl mb-1">forward_to_inbox</span>
+                    <p class="text-xs">No invites dispatched yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{% if document %}Edit{% else %}Upload{% endif %} Document — NexaOps{% endblock %}
+{% block page_title %}{% if document %}Edit Document{% else %}Upload Document{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'document_list' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">
+                {% if document %}Edit Document Details{% else %}Upload New Document{% endif %}
+            </h1>
+            <p class="text-outline text-xs">Update metadata, description, and file attachment</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    Document Title <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="title" value="{{ document.title|default:'' }}" required
+                    placeholder="e.g. Corporate Governance Manual"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Category</label>
+                <select name="category" class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    <option value="general"   {% if document.category == 'general' or not document %}selected{% endif %}>General</option>
+                    <option value="hr"        {% if document.category == 'hr' %}selected{% endif %}>HR & People</option>
+                    <option value="finance"   {% if document.category == 'finance' %}selected{% endif %}>Finance & Billing</option>
+                    <option value="legal"     {% if document.category == 'legal' %}selected{% endif %}>Legal & Compliance</option>
+                    <option value="technical" {% if document.category == 'technical' %}selected{% endif %}>Technical Specs</option>
+                    <option value="policy"    {% if document.category == 'policy' %}selected{% endif %}>Policy & Security</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Description</label>
+                <textarea name="description" rows="3" placeholder="Briefly describe the contents of this document..."
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none">{{ document.description|default:'' }}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    File Attachment {% if not document %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                {% if document %}
+                <div class="mb-2 text-xs text-on-surface-variant flex items-center gap-1.5 p-2 bg-surface-container-low rounded-xl">
+                    <span class="material-symbols-outlined text-base text-primary">description</span>
+                    <span>Current file: <a href="{{ document.file.url }}" target="_blank" class="font-semibold text-primary hover:underline">{{ document.file.name }}</a></span>
+                </div>
+                {% endif %}
+                <input type="file" name="file" {% if not document %}required{% endif %}
+                    class="w-full border border-outline-variant/40 rounded-xl px-4 py-2 text-xs text-outline file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary-container/40 file:text-primary hover:file:bg-primary-container/70 cursor-pointer">
+            </div>
+
+            <div class="flex items-center gap-3 pt-4 border-t border-outline-variant/20">
+                <button type="submit"
+                    class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">{% if document %}save{% else %}cloud_upload{% endif %}</span>
+                    <span>{% if document %}Save Changes{% else %}Upload Document{% endif %}</span>
+                </button>
+                <a href="{% url 'document_list' %}"
+                    class="flex-1 text-center border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{% if meeting %}Edit{% else %}New{% endif %} Meeting — NexaOps{% endblock %}
+{% block page_title %}{% if meeting %}Edit Meeting{% else %}Schedule Meeting{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'meeting_list' %}"
+            class="w-9 h-9 flex items-center justify-center rounded-xl border border-outline-variant/40 bg-white hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors flex-shrink-0">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">
+                {% if meeting %}Edit "{{ meeting.title }}"{% else %}Schedule New Meeting{% endif %}
+            </h1>
+            <p class="text-outline text-xs">Set agenda, video conference link, and invite collaborators</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6 sm:p-8">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    Meeting Title <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="title" value="{{ meeting.title|default:'' }}" required
+                    placeholder="e.g. Weekly Product Architecture Alignment"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                    Agenda & Objectives
+                </label>
+                <textarea name="description" rows="3" placeholder="Outline discussion topics, key decisions to make, or pre-read materials…"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none">{{ meeting.description|default:'' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        Start Time <span class="text-red-500">*</span>
+                    </label>
+                    <input type="datetime-local" name="start_time" value="{{ start_fmt|default:'' }}" required
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+                        End Time <span class="text-red-500">*</span>
+                    </label>
+                    <input type="datetime-local" name="end_time" value="{{ end_fmt|default:'' }}" required
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Location / Room</label>
+                    <input type="text" name="location" value="{{ meeting.location|default:'' }}"
+                        placeholder="e.g. Executive Boardroom"
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Meeting / Google Meet Link</label>
+                    <input type="url" name="meeting_link" value="{{ meeting.meeting_link|default:'' }}"
+                        placeholder="https://meet.google.com/..."
+                        class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                </div>
+            </div>
+
+            {% if meeting %}
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Meeting Status</label>
+                <select name="status"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition">
+                    <option value="scheduled" {% if meeting.status == 'scheduled' %}selected{% endif %}>📅 Scheduled</option>
+                    <option value="completed" {% if meeting.status == 'completed' %}selected{% endif %}>✅ Completed</option>
+                    <option value="cancelled" {% if meeting.status == 'cancelled' %}selected{% endif %}>🚫 Cancelled</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Meeting Minutes & Notes</label>
+                <textarea name="notes" rows="4" placeholder="Document action items, agreements, and decisions…"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl px-4 py-2.5 text-xs text-on-surface transition resize-none">{{ meeting.notes|default:'' }}</textarea>
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Attendees & Invitees</label>
+                <div class="border border-outline-variant/30 rounded-2xl p-3 max-h-48 overflow-y-auto space-y-1.5 bg-surface-container-lowest">
+                    {% for user in users %}
+                    <label class="flex items-center gap-3 p-2 rounded-xl hover:bg-surface-container-low/50 cursor-pointer transition-colors group">
+                        <input type="checkbox" name="attendees" value="{{ user.pk }}"
+                            {% if meeting and user in meeting.attendees.all %}checked{% endif %}
+                            class="rounded text-primary focus:ring-primary h-4 w-4 border-outline-variant/50">
+                        <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-primary to-secondary text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:user.email|first|upper }}
+                        </div>
+                        <span class="text-xs font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                            {{ user.get_full_name|default:user.email }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-4 border-t border-outline-variant/20">
+                <button type="submit"
+                    class="flex-1 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">{% if meeting %}save{% else %}calendar_add_on{% endif %}</span>
+                    <span>{% if meeting %}Save Changes{% else %}Schedule Meeting{% endif %}</span>
+                </button>
+                <a href="{% url 'meeting_list' %}"
+                    class="flex-1 text-center border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low py-2.5 rounded-xl text-xs font-semibold transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

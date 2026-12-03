@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Calendar — NexaOps{% endblock %}
+{% block page_title %}Calendar{% endblock %}
+
+{% block extra_head %}
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<style>
+    #calendar {
+        min-height: 680px;
+    }
+
+    .fc {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #191c1d;
+    }
+
+    .fc .fc-button {
+        background: #006d3e;
+        border-color: #006d3e;
+        font-size: 12px;
+        border-radius: 10px;
+        padding: 6px 14px;
+        font-weight: 600;
+    }
+
+    .fc .fc-button:hover {
+        background: #00522d;
+        border-color: #00522d;
+    }
+
+    .fc .fc-button-active {
+        background: #00381e !important;
+        border-color: #00381e !important;
+    }
+
+    .fc .fc-daygrid-event {
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 6px;
+    }
+
+    .fc .fc-day-today {
+        background: rgba(134, 239, 172, 0.15) !important;
+    }
+
+    .fc th {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6e7a70;
+        padding: 10px 0;
+        text-transform: uppercase;
+    }
+
+    .fc .fc-daygrid-day-number {
+        font-size: 13px;
+        font-weight: 500;
+        color: #191c1d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-on-surface">Company Schedule & Calendar</h1>
+            <p class="text-outline text-xs mt-1">Track company milestones, task deadlines, and team meetings</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-white border border-outline-variant/30 text-xs">
+                <span class="inline-flex items-center gap-1.5 text-on-surface-variant font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Task Deadline
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-on-surface-variant font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Scheduled Meeting
+                </span>
+            </div>
+            <a href="{% url 'task_create' %}"
+                class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">add_task</span> New Task
+            </a>
+            <a href="{% url 'meeting_create' %}"
+                class="inline-flex items-center gap-2 bg-secondary hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-base">video_call</span> New Meeting
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-6">
+        <div id="calendar"></div>
+    </div>
+</div>
+
+{{ events|json_script:'calendar-events' }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const eventsEl = document.getElementById('calendar-events');
+        const events = eventsEl ? JSON.parse(eventsEl.textContent) : [];
+        const calendarEl = document.getElementById('calendar');
+        if (!calendarEl) return;
+
+        const cal = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,listWeek'
+            },
+            events: events,
+            eventClick: function (info) {
+                if (info.event.url) {
+                    info.jsEvent.preventDefault();
+                    window.location.href = info.event.url;
+                }
+            },
+            height: 'auto',
+            eventDisplay: 'block',
+        });
+        cal.render();
+    });
+</script>
+{% endblock %}

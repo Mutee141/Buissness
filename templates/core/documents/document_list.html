@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Documents — NexaOps{% endblock %}
+{% block page_title %}Document Repository{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-9 h-9 rounded-2xl flex items-center justify-center bg-primary-container/40 text-primary shadow-2xs">
+                    <span class="material-symbols-outlined text-lg">folder_shared</span>
+                </div>
+                <h1 class="text-2xl font-bold text-on-surface">Documents & Knowledge Base</h1>
+            </div>
+            <p class="text-outline text-xs ml-12">Centralized cloud file storage with instant AI summaries and category filters</p>
+        </div>
+        <a href="{% url 'document_upload' %}"
+            class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+            <span class="material-symbols-outlined text-base">cloud_upload</span>
+            <span>Upload Document</span>
+        </a>
+    </div>
+
+    <!-- 4 KPI Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-primary/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Total Files</span>
+                <div class="w-8 h-8 rounded-xl bg-primary-container/30 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">description</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-on-surface">{{ total }}</p>
+            <p class="text-[11px] text-outline mt-1">Across all workspace folders</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-blue-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">General</span>
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">folder</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-blue-600">{{ general }}</p>
+            <p class="text-[11px] text-blue-600 font-semibold mt-1">General company docs</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-purple-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Policy & HR</span>
+                <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">policy</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-purple-600">{{ policy }}</p>
+            <p class="text-[11px] text-purple-600 font-semibold mt-1">Governance & compliance</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-5 relative overflow-hidden group hover:border-amber-400/40 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-outline uppercase tracking-wider">Other Categories</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">category</span>
+                </div>
+            </div>
+            <p class="text-3xl font-black text-amber-600">{{ other }}</p>
+            <p class="text-[11px] text-amber-600 font-semibold mt-1">Finance, legal, specs</p>
+        </div>
+    </div>
+
+    <!-- Search + Filter Bar -->
+    <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-4 flex flex-wrap gap-3 items-center justify-between">
+        <form method="get" class="flex gap-2 flex-1 min-w-48 m-0">
+            <div class="relative flex-1">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search by title, description or category…"
+                    class="w-full border border-outline-variant/40 bg-surface-container-lowest focus:border-primary focus:ring-primary rounded-xl pl-10 pr-4 py-2 text-xs text-on-surface transition">
+            </div>
+            <button type="submit" class="bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">Search</button>
+            {% if search %}<a href="{% url 'document_list' %}" class="text-xs text-outline hover:text-red-500 px-3 py-2 self-center">Clear</a>{% endif %}
+        </form>
+
+        <div class="flex gap-1.5 flex-wrap">
+            <a href="{% url 'document_list' %}" class="text-xs px-3 py-1.5 rounded-xl font-semibold border {% if not selected_category %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                All
+            </a>
+            {% for val, label in categories %}
+            <a href="?category={{ val }}" class="text-xs px-3 py-1.5 rounded-xl font-semibold border {% if selected_category == val %}bg-primary text-white border-primary shadow-xs{% else %}border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+                {{ label }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Document Grid Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {% for doc in documents %}
+        {% with ext=doc.get_file_extension %}
+        <div class="bg-white rounded-3xl border border-outline-variant/30 shadow-ambient hover:border-primary/40 transition-all p-5 flex flex-col justify-between group">
+            <div>
+                <!-- Top: File icon & actions -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-2xs
+                            {% if ext == 'PDF' %}bg-red-50 text-red-600
+                            {% elif ext == 'DOC' or ext == 'DOCX' %}bg-blue-50 text-blue-600
+                            {% elif ext == 'XLS' or ext == 'XLSX' %}bg-emerald-50 text-emerald-600
+                            {% elif ext == 'PNG' or ext == 'JPG' or ext == 'JPEG' %}bg-purple-50 text-purple-600
+                            {% else %}bg-surface-container-low text-outline{% endif %}">
+                            <span class="material-symbols-outlined text-2xl">
+                                {% if ext == 'PDF' %}picture_as_pdf
+                                {% elif ext == 'DOC' or ext == 'DOCX' %}article
+                                {% elif ext == 'XLS' or ext == 'XLSX' %}table_chart
+                                {% elif ext == 'PNG' or ext == 'JPG' or ext == 'JPEG' %}image
+                                {% else %}draft{% endif %}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md
+                                {% if ext == 'PDF' %}bg-red-100 text-red-700
+                                {% elif ext == 'DOC' or ext == 'DOCX' %}bg-blue-100 text-blue-700
+                                {% elif ext == 'XLS' or ext == 'XLSX' %}bg-emerald-100 text-emerald-700
+                                {% elif ext == 'PNG' or ext == 'JPG' or ext == 'JPEG' %}bg-purple-100 text-purple-700
+                                {% else %}bg-surface-container text-outline{% endif %}">
+                                {{ ext|default:"FILE" }}
+                            </span>
+                            <p class="text-[10px] text-outline mt-0.5">{{ doc.get_file_size }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Action items -->
+                    <div class="flex items-center gap-1">
+                        <button onclick="summarizeDoc({{ doc.pk }}, this)" class="w-7 h-7 rounded-lg text-primary hover:bg-primary-container/30 flex items-center justify-center transition" title="AI Document Summary">
+                            <span class="material-symbols-outlined text-base">auto_awesome</span>
+                        </button>
+                        <a href="{{ doc.file.url }}" target="_blank" class="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition" title="Download">
+                            <span class="material-symbols-outlined text-base">download</span>
+                        </a>
+                        <a href="{% url 'document_edit' doc.pk %}" class="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition" title="Edit">
+                            <span class="material-symbols-outlined text-base">edit</span>
+                        </a>
+                        <form method="post" action="{% url 'document_delete' doc.pk %}" onsubmit="return confirm('Delete this document?')" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="w-7 h-7 rounded-lg text-outline hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition" title="Delete">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Title & Description -->
+                <h3 class="font-bold text-on-surface text-sm mb-1 truncate" title="{{ doc.title }}">
+                    {{ doc.title }}
+                </h3>
+                <p class="text-xs text-outline leading-relaxed line-clamp-2 mb-3">
+                    {{ doc.description|default:"No description provided for this document." }}
+                </p>
+
+                <!-- AI Summary expandable container -->
+                <div id="summary-{{ doc.pk }}" class="hidden p-3 rounded-2xl bg-primary-container/20 border border-primary/20 text-xs text-on-surface mb-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-primary uppercase flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs">auto_awesome</span>
+                            <span>AI Executive Summary</span>
+                        </span>
+                        <button onclick="document.getElementById('summary-{{ doc.pk }}').classList.add('hidden')" class="text-outline hover:text-on-surface">
+                            <span class="material-symbols-outlined text-xs">close</span>
+                        </button>
+                    </div>
+                    <p class="summary-text text-on-surface-variant font-medium text-[11px] leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Footer: Category & Date -->
+            <div class="pt-3 border-t border-outline-variant/15 flex items-center justify-between text-xs">
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant capitalize">
+                    <span class="material-symbols-outlined text-xs">label</span>
+                    <span>{{ doc.get_category_display }}</span>
+                </span>
+                <span class="text-[11px] text-outline">{{ doc.uploaded_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="col-span-3 bg-white rounded-3xl border border-outline-variant/30 shadow-ambient p-16 text-center text-outline">
+            <span class="material-symbols-outlined text-4xl mb-2 text-outline">folder_open</span>
+            <p class="font-bold text-on-surface text-sm mb-1">No documents found</p>
+            <p class="text-xs text-outline mb-4">
+                {% if search %}No matches found for "{{ search }}".
+                {% else %}Your repository is currently empty. Upload your first document to get started.{% endif %}
+            </p>
+            <a href="{% url 'document_upload' %}" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">
+                <span class="material-symbols-outlined text-base">cloud_upload</span>
+                <span>Upload First Document</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function summarizeDoc(docId, btn) {
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin">sync</span>';
+        btn.disabled = true;
+
+        fetch(`/documents/${docId}/summarize/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = origHtml;
+            btn.disabled = false;
+            const box = document.getElementById('summary-' + docId);
+            if (data.summary) {
+                box.querySelector('.summary-text').textContent = data.summary;
+                box.classList.remove('hidden');
+            } else {
+                alert('Error: ' + (data.error || 'Failed to generate summary'));
+            }
+        })
+        .catch(() => {
+            btn.innerHTML = origHtml;
+            btn.disabled = false;
+            alert('Connection error. Please try again.');
+        });
+    }
+</script>
+{% endblock %}

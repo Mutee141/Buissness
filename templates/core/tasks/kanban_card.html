@@ -1,0 +1,63 @@
+<div class="kanban-card bg-white rounded-2xl border border-outline-variant/30 p-3.5 shadow-xs hover:border-primary/50 transition-all" draggable="true" data-task-id="{{ task.pk }}" data-status="{{ task.status }}">
+
+    <!-- Priority Accent Pill -->
+    <div class="h-1 w-full rounded-full mb-2.5
+        {% if task.priority == 'critical' %}bg-red-500
+        {% elif task.priority == 'high' %}bg-orange-500
+        {% elif task.priority == 'medium' %}bg-amber-400
+        {% else %}bg-slate-300{% endif %}">
+    </div>
+
+    <!-- Task Title -->
+    <a href="{% url 'task_detail' task.pk %}"
+        class="block text-xs font-bold text-on-surface hover:text-primary transition-colors mb-1.5 leading-snug"
+        onclick="event.stopPropagation()">
+        {{ task.title }}
+    </a>
+
+    <!-- Project Tag -->
+    {% if task.project %}
+    <span class="inline-block text-[10px] font-semibold bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded-md mb-2">
+        {{ task.project.name }}
+    </span>
+    {% endif %}
+
+    <!-- Bottom Row: Status Badge + Assignee + Due Date -->
+    <div class="flex items-center justify-between mt-2 pt-2 border-t border-outline-variant/15 text-[10px]">
+        <div class="flex items-center gap-1.5">
+            <span class="status-badge px-2 py-0.5 rounded-full font-bold
+                {% if task.status == 'todo' %}bg-gray-100 text-gray-700
+                {% elif task.status == 'in_progress' %}bg-blue-50 text-blue-800 border border-blue-200
+                {% elif task.status == 'review' %}bg-amber-50 text-amber-800 border border-amber-200
+                {% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">
+                {{ task.get_status_display }}
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            {% if task.due_date %}
+            <span class="text-outline flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-xs">calendar_today</span>
+                <span>{{ task.due_date|date:"M d" }}</span>
+            </span>
+            {% endif %}
+
+            {% if task.assigned_to %}
+            <div class="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-secondary text-white font-bold text-[9px] flex items-center justify-center shadow-xs" title="{{ task.assigned_to.get_full_name }}">
+                {{ task.assigned_to.first_name|first|upper }}{{ task.assigned_to.last_name|first|upper|default:task.assigned_to.email|first|upper }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex items-center justify-end gap-2 mt-2 pt-1 border-t border-outline-variant/10">
+        <a href="{% url 'task_edit' task.pk %}" class="text-outline hover:text-primary transition" title="Edit" onclick="event.stopPropagation()">
+            <span class="material-symbols-outlined text-sm">edit</span>
+        </a>
+        <a href="{% url 'task_detail' task.pk %}" class="text-outline hover:text-on-surface transition" title="Open" onclick="event.stopPropagation()">
+            <span class="material-symbols-outlined text-sm">open_in_new</span>
+        </a>
+    </div>
+
+</div>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Create Account — NexaOps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#006d3e',
+          'primary-container': '#86efac',
+          'on-primary': '#ffffff',
+          'on-primary-container': '#006d3e',
+          'primary-fixed': '#8ff8b4',
+          surface: '#f8f9fa',
+          'surface-container-lowest': '#ffffff',
+          'surface-container-low': '#f3f4f5',
+          'surface-container': '#edeeef',
+          'on-surface': '#191c1d',
+          'on-surface-variant': '#3e4a40',
+          'outline-variant': '#bdcabe',
+          outline: '#6e7a70',
+          secondary: '#396477',
+          'secondary-container': '#bae6fd',
+          tertiary: '#6e5e0d',
+          'tertiary-container': '#f0d97f',
+        },
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        spacing: {
+          xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '48px',
+          'margin-edge': '32px',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .ambient-shadow { box-shadow: 0px 4px 20px rgba(0,0,0,0.04); }
+  .input-field {
+    width: 100%;
+    padding: 10px 12px 10px 40px !important;
+    background: #f3f4f5;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #191c1d;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .input-field:focus { border-color: #396477; background: #fff; box-shadow: 0 0 0 3px rgba(57,100,119,0.1); }
+  .input-field::placeholder { color: #9ca3af; }
+  .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6e7a70; font-size: 18px; pointer-events: none; transition: color 0.2s; }
+  .input-field:focus + .input-icon,
+  .input-wrapper:focus-within .input-icon { color: #006d3e; }
+  .btn-primary {
+    width: 100%; padding: 11px;
+    background: #006d3e; color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 14px rgba(0,109,62,0.25);
+  }
+  .btn-primary:hover { background: #005a33; box-shadow: 0 6px 18px rgba(0,109,62,0.3); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    width: 100%; padding: 9px;
+    background: transparent; color: #3e4a40;
+    border: 1.5px solid #bdcabe; border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: #f3f4f5; border-color: #6e7a70; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+  .fade-up-delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .fade-up-delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .fade-up-delay-3 { animation-delay: 0.3s; opacity: 0; }
+</style>
+</head>
+<body class="h-screen flex bg-surface overflow-hidden">
+  <div class="flex w-full h-full">
+    
+    <!-- Left: Image Panel -->
+    <div class="hidden lg:flex lg:w-1/2 relative bg-cover bg-center overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop');">
+      <div class="absolute inset-0 bg-primary/85 mix-blend-multiply"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/50"></div>
+      
+      <div class="relative z-10 flex flex-col justify-between p-10 xl:p-14 w-full h-full fade-up">
+        
+        <!-- Top: Logo + Enterprise Badge -->
+        <div class="flex items-center justify-between">
+          <a href="{% url 'landing_home' %}" class="flex items-center gap-2.5 group">
+            <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-lg border border-white/30 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-white text-2xl" style="font-variation-settings:'FILL' 1">lightbulb</span>
+            </div>
+            <span class="text-2xl font-extrabold text-white tracking-tight">Nexa<span class="text-primary-container">Ops</span></span>
+          </a>
+
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-white/90 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>14-Day Free Trial</span>
+          </div>
+        </div>
+
+        <!-- Middle: Hero Content -->
+        <div class="my-auto py-6">
+          <div class="mb-4 inline-flex p-3 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 shadow-lg">
+            <span class="material-symbols-outlined text-white text-2xl" style="font-variation-settings: 'FILL' 1;">insights</span>
+          </div>
+          <h2 class="text-3xl xl:text-4xl font-extrabold text-white mb-3 leading-tight tracking-tight">
+            Join 12,000+ teams<br/>building with NexaOps.
+          </h2>
+          <p class="text-white/80 text-sm xl:text-base leading-relaxed mb-6 max-w-lg">
+            Start managing projects, automating team sprints, and leveraging smart AI assistance with enterprise-grade security.
+          </p>
+          
+          <div class="flex flex-wrap gap-2.5">
+            <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs">
+              <span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings:'FILL' 1">auto_awesome</span>
+              <span>9 AI Tools</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs">
+              <span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings:'FILL' 1">group</span>
+              <span>Team Collaboration</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs">
+              <span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings:'FILL' 1">monitoring</span>
+              <span>Live Analytics</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Social Proof Testimonial Card -->
+        <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-5 shadow-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1 text-amber-300">
+              <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">star</span>
+              <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">star</span>
+            </div>
+            <span class="text-[11px] font-bold text-white/80 uppercase tracking-wider">No Credit Card Required</span>
+          </div>
+
+          <p class="text-xs xl:text-sm text-white/90 font-medium leading-relaxed italic">
+            "We migrated our entire product lifecycle to NexaOps in one afternoon. The AI meeting summaries and task automations are unmatched."
+          </p>
+
+          <div class="flex items-center justify-between pt-1 border-t border-white/15">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-300 to-primary-container text-primary font-bold text-xs flex items-center justify-center shadow-xs">
+                MR
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white leading-none">Marcus Reynolds</p>
+                <p class="text-[10px] text-white/70 mt-0.5">CTO, HyperFlow Studios</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-primary-container font-semibold">
+              <span class="material-symbols-outlined text-sm">verified</span>
+              <span>Verified Customer</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right: Form Panel -->
+    <div class="w-full lg:w-1/2 flex flex-col h-full bg-surface relative">
+      
+      <!-- Top Bar -->
+      <div class="flex justify-between items-center p-6 lg:p-8 shrink-0">
+        <a href="{% url 'landing_home' %}" class="lg:hidden flex items-center gap-2 group z-20">
+          <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1">lightbulb</span>
+          </div>
+          <span class="text-xl font-bold text-on-surface">Nexa<span class="text-primary">Ops</span></span>
+        </a>
+        <div class="hidden lg:block"></div>
+        <a href="{% url 'account_login' %}" class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-200 flex items-center gap-1 ml-auto">
+          <span class="material-symbols-outlined text-base">login</span> Sign In
+        </a>
+      </div>
+
+      <!-- Scrollable Form Container -->
+      <div class="flex-grow overflow-y-auto px-6 py-6 md:px-12 flex items-center justify-center min-h-0">
+        <div class="w-full max-w-md fade-up my-auto py-2">
+          <div class="mb-5">
+            <h1 class="text-3xl font-bold text-on-surface mb-1">Create your account</h1>
+            <p class="text-on-surface-variant text-sm">Start managing your business with AI — free forever</p>
+          </div>
+
+          <!-- Messages / Errors -->
+          {% if messages %}
+            {% for message in messages %}
+            <div class="mb-4 px-4 py-3 rounded-xl text-sm bg-red-50 text-red-700 border border-red-100 flex items-center gap-2">
+              <span class="material-symbols-outlined text-base text-red-500">error</span> {{ message }}
+            </div>
+            {% endfor %}
+          {% endif %}
+          {% if form.errors %}
+          <div class="mb-4 px-4 py-3 rounded-xl text-sm bg-red-50 text-red-700 border border-red-100">
+            <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-base text-red-500">error</span><strong>Please fix the errors below:</strong></div>
+            {% for field in form %}{% for error in field.errors %}<p class="ml-6 text-xs mt-0.5">{{ error }}</p>{% endfor %}{% endfor %}
+            {% for error in form.non_field_errors %}<p class="ml-6 text-xs mt-0.5">{{ error }}</p>{% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- Signup form -->
+          <form method="post" action="{% url 'account_signup' %}" class="space-y-3 fade-up fade-up-delay-1">
+            {% csrf_token %}
+            <!-- Name row -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">First Name</label>
+                <div class="input-wrapper relative">
+                  <span class="material-symbols-outlined input-icon">person</span>
+                  <input type="text" name="first_name" placeholder="John" class="input-field"/>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Last Name</label>
+                <div class="input-wrapper relative">
+                  <span class="material-symbols-outlined input-icon">person</span>
+                  <input type="text" name="last_name" placeholder="Doe" class="input-field"/>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Email address <span class="text-red-500 normal-case tracking-normal">*</span></label>
+              <div class="input-wrapper relative">
+                <span class="material-symbols-outlined input-icon">mail</span>
+                <input type="email" name="email" required placeholder="you@company.com" class="input-field"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Username <span class="text-red-500 normal-case tracking-normal">*</span></label>
+              <div class="input-wrapper relative">
+                <span class="material-symbols-outlined input-icon">alternate_email</span>
+                <input type="text" name="username" required placeholder="johndoe" class="input-field"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Password <span class="text-red-500 normal-case tracking-normal">*</span></label>
+              <div class="input-wrapper relative">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input type="password" name="password1" required placeholder="Min. 8 characters" class="input-field" id="pw1"/>
+              </div>
+              <!-- Password strength -->
+              <div class="mt-1.5 flex gap-1" id="strength-bars">
+                <div class="h-1 flex-1 rounded-full bg-outline-variant/30 strength-bar" id="bar1"></div>
+                <div class="h-1 flex-1 rounded-full bg-outline-variant/30 strength-bar" id="bar2"></div>
+                <div class="h-1 flex-1 rounded-full bg-outline-variant/30 strength-bar" id="bar3"></div>
+                <div class="h-1 flex-1 rounded-full bg-outline-variant/30 strength-bar" id="bar4"></div>
+              </div>
+              <p class="text-[11px] text-on-surface-variant mt-1 italic">Must be at least 8 characters</p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Confirm Password <span class="text-red-500 normal-case tracking-normal">*</span></label>
+              <div class="input-wrapper relative">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input type="password" name="password2" required placeholder="Repeat password" class="input-field"/>
+              </div>
+            </div>
+            <!-- Terms -->
+            <div class="flex items-start gap-2 py-1">
+              <input type="checkbox" id="terms" name="terms" required class="mt-0.5 h-3.5 w-3.5 rounded border-outline-variant text-primary focus:ring-primary-container cursor-pointer"/>
+              <label for="terms" class="text-xs text-on-surface-variant leading-snug">
+                I agree to the <a href="#" class="text-primary hover:underline font-medium">Terms of Service</a> and <a href="#" class="text-primary hover:underline font-medium">Privacy Policy</a>.
+              </label>
+            </div>
+            <button type="submit" class="btn-primary mt-1">
+              Create Account
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Social Divider -->
+          <div class="flex items-center gap-3 my-4 fade-up fade-up-delay-2">
+            <div class="flex-1 h-px bg-outline-variant/40"></div>
+            <span class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">Or register with</span>
+            <div class="flex-1 h-px bg-outline-variant/40"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 fade-up fade-up-delay-2">
+            <a href="{% url 'account_login' %}" class="btn-secondary">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              Google
+            </a>
+            <button class="btn-secondary">
+              <span class="material-symbols-outlined text-base">terminal</span>
+              SSO
+            </button>
+          </div>
+
+          <p class="text-center text-xs text-on-surface-variant mt-5 fade-up fade-up-delay-3">
+            Already have an account?
+            <a href="{% url 'account_login' %}" class="text-primary font-semibold hover:underline ml-1">Log in here</a>
+          </p>
+        </div>
+      </div>
+      
+      <!-- Footer links inside form panel -->
+      <div class="px-8 py-4 shrink-0 flex justify-center gap-6 border-t border-outline-variant/20 bg-surface">
+        <a class="text-[11px] text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+        <a class="text-[11px] text-on-surface-variant hover:text-primary transition-colors" href="#">Terms</a>
+        <a class="text-[11px] text-on-surface-variant hover:text-primary transition-colors" href="#">Security</a>
+        <a class="text-[11px] text-on-surface-variant hover:text-primary transition-colors" href="{% url 'landing_contact' %}">Support</a>
+      </div>
+    </div>
+  </div>
+<script>
+  document.querySelectorAll('.input-field').forEach(input => {
+    input.addEventListener('focus', () => {
+      const icon = input.closest('.input-wrapper')?.querySelector('.input-icon');
+      if (icon) icon.style.color = '#006d3e';
+    });
+    input.addEventListener('blur', () => {
+      const icon = input.closest('.input-wrapper')?.querySelector('.input-icon');
+      if (icon) icon.style.color = '#6e7a70';
+    });
+  });
+  // Password strength meter
+  const pw = document.getElementById('pw1');
+  const bars = document.querySelectorAll('.strength-bar');
+  if (pw) {
+    pw.addEventListener('input', () => {
+      const v = pw.value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      const colors = ['bg-red-400', 'bg-orange-400', 'bg-yellow-400', 'bg-primary'];
+      bars.forEach((b, i) => {
+        b.className = 'h-1 flex-1 rounded-full strength-bar transition-all duration-300 ';
+        b.className += i < score ? colors[score-1] : 'bg-outline-variant/30';
+      });
+    });
+  }
+</script>
+</body>
+</html>

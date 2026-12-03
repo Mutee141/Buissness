@@ -1,0 +1,617 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NexaOps — AI-Powered Business Operations Platform</title>
+<meta name="description" content="NexaOps empowers modern teams with AI-driven project management, task automation, document intelligence, and real-time analytics."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: '#006d3e',
+          'primary-container': '#86efac',
+          'on-primary': '#ffffff',
+          'on-primary-container': '#006d3e',
+          'surface': '#f8f9fa',
+          'surface-container-lowest': '#ffffff',
+          'surface-container-low': '#f3f4f5',
+          'surface-container': '#edeeef',
+          'surface-container-high': '#e7e8e9',
+          'surface-container-highest': '#e1e3e4',
+          'on-surface': '#191c1d',
+          'on-surface-variant': '#3e4a40',
+          'outline-variant': '#bdcabe',
+          'secondary': '#396477',
+          'secondary-container': '#bae6fd',
+          'on-secondary-container': '#3d687c',
+          'tertiary': '#6e5e0d',
+          'tertiary-container': '#f0d97f',
+          'on-tertiary-container': '#6e5e0e',
+        },
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .glass-card { background: rgba(255,255,255,0.75); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.35); }
+  .bento-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .bento-hover:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .animate-marquee { animation: marquee 32s linear infinite; }
+  .faq-accordion[open] .faq-icon { transform: rotate(180deg); }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .animate-float { animation: float 5s ease-in-out infinite; }
+  .section-fade { opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .section-fade.visible { opacity:1; transform:translateY(0); }
+  .gradient-text { background: linear-gradient(135deg, #006d3e 0%, #396477 60%, #6e5e0d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .card-glow:hover { box-shadow: 0 0 0 2px #86efac, 0 16px 40px rgba(0,109,62,0.1); }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:#006d3e; transition:width 0.25s ease; }
+  .nav-link:hover::after { width:100%; }
+  .pricing-popular { background: linear-gradient(145deg, #006d3e 0%, #004d2a 100%); }
+  .hero-gradient { background: radial-gradient(ellipse at 60% 40%, rgba(134,239,172,0.18) 0%, rgba(163,196,243,0.12) 50%, transparent 80%); }
+</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen overflow-x-hidden">
+
+<!-- NAVBAR -->
+<nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+  <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+    <a href="{% url 'landing_home' %}" class="flex items-center gap-2.5 group">
+      <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md">
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1">lightbulb</span>
+      </div>
+      <span class="text-xl font-bold text-on-surface">Nexa<span class="text-primary">Ops</span></span>
+    </a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#features" class="nav-link text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">Features</a>
+      <a href="#ai-tools" class="nav-link text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">AI Tools</a>
+      <a href="#pricing" class="nav-link text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">Pricing</a>
+      <a href="#faq" class="nav-link text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">FAQ</a>
+      <a href="{% url 'landing_about' %}" class="nav-link text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">About</a>
+    </div>
+    <div class="flex items-center gap-3">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard_home' %}" class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">Dashboard</a>
+      {% else %}
+        <a href="{% url 'account_login' %}" class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">Sign In</a>
+        <a href="{% url 'account_signup' %}" class="bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 hover:shadow-lg transition-all active:scale-95 shadow-md">Get Started Free</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center px-8 pt-24 pb-16 max-w-7xl mx-auto">
+  <div class="hero-gradient absolute inset-0 -z-10 pointer-events-none"></div>
+  <div class="absolute top-20 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -z-10"></div>
+  <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-3xl -z-10"></div>
+  <div class="grid lg:grid-cols-2 gap-16 items-center w-full">
+    <div class="z-10">
+      <div class="inline-flex items-center gap-2 bg-primary-container/50 text-on-primary-container px-4 py-1.5 rounded-full mb-6 border border-primary/20 text-xs font-semibold uppercase tracking-wider">
+        <span class="material-symbols-outlined text-base animate-pulse">auto_awesome</span>
+        AI-Powered Operations Suite
+      </div>
+      <h1 class="text-5xl md:text-6xl font-extrabold leading-tight text-on-surface mb-6">
+        Operate Smarter.<br/><span class="gradient-text">Grow Faster.</span>
+      </h1>
+      <p class="text-lg text-on-surface-variant mb-10 max-w-lg leading-relaxed">
+        NexaOps brings AI-driven project management, smart task automation, document intelligence, and real-time analytics together — empowering your team to do more with less.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 mb-12">
+        <a href="{% url 'account_signup' %}" class="bg-primary text-white px-8 py-3.5 rounded-xl font-semibold text-base shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all active:scale-95 text-center">
+          Start Free Trial <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+        </a>
+        <a href="#features" class="bg-surface-container-highest text-on-surface px-8 py-3.5 rounded-xl font-semibold text-base hover:bg-surface-container-high transition-all active:scale-95 flex items-center justify-center gap-2 border border-outline-variant/40">
+          <i class="fa-solid fa-play-circle text-primary"></i> See Features
+        </a>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex -space-x-3">
+          <div class="w-9 h-9 rounded-full border-2 border-white bg-primary-container flex items-center justify-center text-xs font-bold text-on-primary-container">JD</div>
+          <div class="w-9 h-9 rounded-full border-2 border-white bg-secondary-container flex items-center justify-center text-xs font-bold text-on-secondary-container">SK</div>
+          <div class="w-9 h-9 rounded-full border-2 border-white bg-tertiary-container flex items-center justify-center text-xs font-bold text-on-tertiary-container">AM</div>
+          <div class="w-9 h-9 rounded-full border-2 border-white bg-surface-container-high flex items-center justify-center text-xs font-bold text-on-surface-variant">+9k</div>
+        </div>
+        <p class="text-sm text-on-surface-variant">Trusted by <span class="font-bold text-on-surface">12,000+</span> teams worldwide</p>
+      </div>
+    </div>
+    <!-- Dashboard preview -->
+    <div class="relative z-10">
+      <div class="relative w-full aspect-[4/3] bg-surface-container-low rounded-3xl overflow-hidden shadow-2xl border border-outline-variant/30">
+        <div class="absolute inset-0 bg-gradient-to-br from-surface-container-low to-white p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-sm text-on-surface">NexaOps Dashboard</div>
+            <div class="flex gap-1"><div class="w-2.5 h-2.5 rounded-full bg-red-400"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div><div class="w-2.5 h-2.5 rounded-full bg-green-400"></div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-primary-container/40 rounded-xl p-3 text-center"><div class="text-xl font-bold text-primary">24</div><div class="text-xs text-on-surface-variant">Projects</div></div>
+            <div class="bg-secondary-container/40 rounded-xl p-3 text-center"><div class="text-xl font-bold text-secondary">138</div><div class="text-xs text-on-surface-variant">Tasks</div></div>
+            <div class="bg-tertiary-container/40 rounded-xl p-3 text-center"><div class="text-xl font-bold text-tertiary">88%</div><div class="text-xs text-on-surface-variant">Success</div></div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 shadow-sm flex-1">
+            <div class="text-xs font-semibold text-on-surface mb-2">Revenue & Expenses</div>
+            <div class="flex items-end gap-1 h-16">
+              <div class="flex-1 bg-primary-container rounded-t" style="height:40%"></div>
+              <div class="flex-1 bg-primary-container rounded-t" style="height:50%"></div>
+              <div class="flex-1 bg-primary-container rounded-t" style="height:60%"></div>
+              <div class="flex-1 bg-secondary-container rounded-t" style="height:70%"></div>
+              <div class="flex-1 bg-primary-container rounded-t" style="height:20%"></div>
+              <div class="flex-1 bg-primary-container rounded-t" style="height:30%"></div>
+              <div class="flex-1 bg-secondary-container rounded-t" style="height:80%"></div>
+              <div class="flex-1 bg-primary-container rounded-t" style="height:60%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white rounded-xl p-2 shadow-sm flex items-center gap-2">
+              <div class="w-6 h-6 bg-primary/10 rounded-lg flex items-center justify-center"><i class="fa-solid fa-check text-primary" style="font-size:10px"></i></div>
+              <div style="font-size:10px"><div class="font-semibold">Task Done</div><div class="text-on-surface-variant">+14 today</div></div>
+            </div>
+            <div class="bg-white rounded-xl p-2 shadow-sm flex items-center gap-2">
+              <div class="w-6 h-6 bg-secondary/10 rounded-lg flex items-center justify-center"><i class="fa-solid fa-robot text-secondary" style="font-size:10px"></i></div>
+              <div style="font-size:10px"><div class="font-semibold">AI Assists</div><div class="text-on-surface-variant">32 today</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="absolute -top-4 -left-8 glass-card p-3 rounded-xl shadow-xl animate-float w-44">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-6 h-6 bg-primary-container rounded-lg flex items-center justify-center"><i class="fa-solid fa-bolt text-primary" style="font-size:10px"></i></div>
+          <span style="font-size:11px" class="font-semibold">AI Task Done</span>
+        </div>
+        <div style="font-size:10px" class="text-on-surface-variant">Proposal drafted in 8s</div>
+      </div>
+      <div class="absolute -bottom-4 -right-6 glass-card p-3 rounded-xl shadow-xl w-48">
+        <div class="flex items-center gap-1 mb-1">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          <span style="font-size:9px" class="font-bold uppercase tracking-wider">Live Analytics</span>
+        </div>
+        <div class="flex items-end gap-0.5 h-6">
+          <div class="flex-1 bg-primary-container rounded-t" style="height:60%"></div>
+          <div class="flex-1 bg-primary-container rounded-t" style="height:80%"></div>
+          <div class="flex-1 bg-primary-container rounded-t" style="height:40%"></div>
+          <div class="flex-1 bg-primary-container rounded-t" style="height:100%"></div>
+          <div class="flex-1 bg-primary-container rounded-t" style="height:65%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<section class="py-6 bg-surface-container-lowest border-y border-outline-variant/30 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-8 mb-3">
+    <p class="text-xs font-semibold text-on-surface-variant text-center uppercase tracking-widest opacity-60">Trusted by teams at</p>
+  </div>
+  <div class="relative flex overflow-x-hidden">
+    <div class="py-2 animate-marquee whitespace-nowrap flex items-center gap-16">
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">GlobalTech</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">NexaFlow</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">PrimeOps</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Horizon Logistics</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Vertex Solutions</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Quantum Systems</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Apex Ventures</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">GlobalTech</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">NexaFlow</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">PrimeOps</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Horizon Logistics</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Vertex Solutions</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Quantum Systems</span>
+      <span class="text-xl font-bold text-on-surface-variant/25 mx-8">Apex Ventures</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BANNER -->
+<section class="section-fade py-12 px-8 max-w-7xl mx-auto">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-outline-variant/30 bento-hover card-glow">
+      <div class="text-4xl font-extrabold text-primary mb-1">12K+</div>
+      <div class="text-sm text-on-surface-variant">Active Teams</div>
+    </div>
+    <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-outline-variant/30 bento-hover card-glow">
+      <div class="text-4xl font-extrabold text-secondary mb-1">99.9%</div>
+      <div class="text-sm text-on-surface-variant">Uptime SLA</div>
+    </div>
+    <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-outline-variant/30 bento-hover card-glow">
+      <div class="text-4xl font-extrabold text-tertiary mb-1">3.2M</div>
+      <div class="text-sm text-on-surface-variant">Tasks Automated</div>
+    </div>
+    <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-outline-variant/30 bento-hover card-glow">
+      <div class="text-4xl font-extrabold text-primary mb-1">4.9★</div>
+      <div class="text-sm text-on-surface-variant">Average Rating</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section-fade py-20 px-8 max-w-7xl mx-auto">
+  <div class="text-center mb-14">
+    <div class="inline-flex items-center gap-2 bg-primary-container/40 text-on-primary-container px-4 py-1.5 rounded-full mb-4 text-xs font-semibold uppercase tracking-wider border border-primary/20">
+      <i class="fa-solid fa-star text-xs"></i> Core Features
+    </div>
+    <h2 class="text-4xl md:text-5xl font-extrabold text-on-surface mb-4">Everything your team needs</h2>
+    <p class="text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">A complete OS for modern businesses — from AI-powered insights to seamless team collaboration.</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-primary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-diagram-project text-on-primary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Project Management</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Kanban boards, Gantt charts, milestones, and real-time progress tracking — all in one beautifully designed space.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-secondary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-list-check text-on-secondary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Smart Task Engine</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Set priorities, track deadlines and let AI auto-generate subtasks from project goals in seconds.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-tertiary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-chart-line text-on-tertiary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Analytics & Insights</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Beautiful dashboards with revenue charts, performance gauges, and deal tracking for data-driven decisions.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-primary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-file-invoice text-on-primary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Document Hub</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Upload, organize, and let AI summarize your documents. Share securely across your team.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-secondary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-calendar-days text-on-secondary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Calendar & Meetings</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Unified calendar, meeting scheduler with AI-powered agenda builder, and automatic meeting summaries.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+    <div class="bg-white p-8 rounded-2xl shadow-sm bento-hover border border-outline-variant/30 group card-glow">
+      <div class="w-14 h-14 rounded-xl bg-tertiary-container flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fa-solid fa-bolt text-on-tertiary-container text-xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-on-surface mb-3">Integrations Hub</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Connect Slack, Stripe, Google, and 50+ tools via webhooks and APIs. Automate cross-platform workflows.</p>
+      <a href="#" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">Explore <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- AI TOOLS -->
+<section id="ai-tools" class="section-fade py-20 bg-surface-container-low">
+  <div class="max-w-7xl mx-auto px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-primary-container/40 text-on-primary-container px-4 py-1.5 rounded-full mb-6 text-xs font-semibold uppercase tracking-wider border border-primary/20">
+          <i class="fa-solid fa-robot text-xs"></i> AI-Powered Suite
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold text-on-surface mb-6 leading-tight">Built-in AI that <span class="gradient-text">works for you</span></h2>
+        <p class="text-lg text-on-surface-variant mb-8 leading-relaxed">9 AI tools included — from writing emails to generating tasks, detecting project risks, and summarizing documents.</p>
+        <div class="space-y-4">
+          <div class="flex gap-4 p-4 bg-white rounded-2xl border border-outline-variant/30 shadow-sm hover:shadow-md transition-shadow bento-hover">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><i class="fa-solid fa-comments"></i></div>
+            <div><h4 class="font-semibold text-on-surface text-sm mb-1">AI Chat Assistant</h4><p class="text-xs text-on-surface-variant">Get instant AI-powered answers and action plans for any business question.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 bg-white rounded-2xl border border-outline-variant/30 shadow-sm hover:shadow-md transition-shadow bento-hover">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary"><i class="fa-solid fa-envelope"></i></div>
+            <div><h4 class="font-semibold text-on-surface text-sm mb-1">AI Email Writer</h4><p class="text-xs text-on-surface-variant">Generate professional client emails, proposals, and follow-ups in one click.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 bg-white rounded-2xl border border-outline-variant/30 shadow-sm hover:shadow-md transition-shadow bento-hover">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary"><i class="fa-solid fa-shield-halved"></i></div>
+            <div><h4 class="font-semibold text-on-surface text-sm mb-1">AI Risk Detector</h4><p class="text-xs text-on-surface-variant">Proactively identify project risks and bottlenecks before they become problems.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 bg-white rounded-2xl border border-outline-variant/30 shadow-sm hover:shadow-md transition-shadow bento-hover">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><i class="fa-solid fa-file-lines"></i></div>
+            <div><h4 class="font-semibold text-on-surface text-sm mb-1">Document Summarizer</h4><p class="text-xs text-on-surface-variant">Upload a PDF and get a crisp AI-generated summary in seconds.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="rounded-3xl bg-gradient-to-br from-primary/8 to-secondary/8 p-8 shadow-xl border border-outline-variant/20">
+          <div class="w-full bg-white rounded-2xl shadow-2xl p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-3">
+              <div class="w-9 h-9 bg-primary-container rounded-xl flex items-center justify-center"><i class="fa-solid fa-robot text-on-primary-container text-sm"></i></div>
+              <div>
+                <div class="text-sm font-semibold text-on-surface">NexaOps AI</div>
+                <div class="text-xs text-primary flex items-center gap-1"><span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse inline-block"></span>Online</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 bg-primary-container rounded-full flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-on-primary-container" style="font-size:10px"></i></div>
+              <div class="bg-surface-container-low rounded-2xl rounded-tl-none px-4 py-3 text-sm text-on-surface max-w-xs">Hello! I can draft proposals, generate tasks, and summarize docs. What shall we build today?</div>
+            </div>
+            <div class="flex items-start gap-3 justify-end">
+              <div class="bg-primary rounded-2xl rounded-tr-none px-4 py-3 text-sm text-white max-w-xs">Create a project plan for a new SaaS product launch</div>
+              <div class="w-7 h-7 bg-primary rounded-full flex items-center justify-center shrink-0 text-white font-bold" style="font-size:11px">U</div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 bg-primary-container rounded-full flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-on-primary-container" style="font-size:10px"></i></div>
+              <div class="bg-surface-container-low rounded-2xl rounded-tl-none px-4 py-3 text-sm text-on-surface max-w-xs">
+                <div class="font-semibold mb-1">Project Plan: SaaS Launch</div>
+                <div class="text-xs text-on-surface-variant">Week 1: Research · Weeks 2-6: Dev · Weeks 7-8: Beta · Week 9: Launch</div>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-outline-variant/20">
+              <input type="text" placeholder="Ask anything..." class="flex-1 border border-outline-variant/30 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary-container" readonly/>
+              <button class="bg-primary text-white px-4 py-2 rounded-xl text-xs font-semibold"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -bottom-5 -left-5 bg-white px-5 py-3 rounded-xl shadow-xl border border-outline-variant/20 flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+          <span class="text-sm font-semibold text-on-surface">9 AI Tools Included</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NEXAOPS -->
+<section class="section-fade py-20 px-8 max-w-7xl mx-auto">
+  <div class="text-center mb-14">
+    <h2 class="text-4xl md:text-5xl font-extrabold text-on-surface mb-4">Why teams choose NexaOps</h2>
+    <p class="text-lg text-on-surface-variant max-w-2xl mx-auto">The platform built for teams that demand more from their tools.</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><i class="fa-solid fa-arrow-trend-up text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">Efficiency at Scale</h4><p class="text-sm text-on-surface-variant leading-relaxed">Our infrastructure handles millions of operations without latency — growth is never capped.</p></div>
+    </div>
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary"><i class="fa-solid fa-lock text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">Enterprise Security</h4><p class="text-sm text-on-surface-variant leading-relaxed">SOC-2 Type II compliant. End-to-end encryption. Financial-grade data protection.</p></div>
+    </div>
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary"><i class="fa-solid fa-chart-bar text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">Predictive Insights</h4><p class="text-sm text-on-surface-variant leading-relaxed">Turn raw data into strategy with our built-in AI-powered predictive analytics engine.</p></div>
+    </div>
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><i class="fa-solid fa-users text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">Real-Time Collaboration</h4><p class="text-sm text-on-surface-variant leading-relaxed">Live notifications, shared dashboards, role-based access, and Slack integration.</p></div>
+    </div>
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary"><i class="fa-solid fa-plug text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">Seamless Integrations</h4><p class="text-sm text-on-surface-variant leading-relaxed">Connect Slack, Stripe, Google, and dozens of tools via our powerful API.</p></div>
+    </div>
+    <div class="flex gap-5 p-6 bg-white rounded-2xl border border-outline-variant/30 shadow-sm bento-hover card-glow">
+      <div class="shrink-0 w-12 h-12 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary"><i class="fa-solid fa-headset text-xl"></i></div>
+      <div><h4 class="font-bold text-on-surface mb-2">World-Class Support</h4><p class="text-sm text-on-surface-variant leading-relaxed">Human-first support via chat, email, and docs. Enterprise plans include a dedicated manager.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section-fade py-20 bg-surface-container-low">
+  <div class="max-w-7xl mx-auto px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-extrabold text-on-surface mb-3">Loved by teams worldwide</h2>
+      <p class="text-on-surface-variant">Don't just take our word for it.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-outline-variant/30 bento-hover">
+        <div class="flex gap-1 mb-4"><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i></div>
+        <p class="text-sm text-on-surface-variant leading-relaxed mb-5">"NexaOps transformed how our team operates. The AI task generator alone saves us 3+ hours per week. Highly recommend!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-primary-container rounded-full flex items-center justify-center text-xs font-bold text-on-primary-container">JH</div>
+          <div><div class="text-sm font-semibold text-on-surface">James H.</div><div class="text-xs text-on-surface-variant">CEO, BuildFast</div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-outline-variant/30 bento-hover">
+        <div class="flex gap-1 mb-4"><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i></div>
+        <p class="text-sm text-on-surface-variant leading-relaxed mb-5">"The analytics dashboard is stunning. We finally have real-time visibility into what's working. Game changer."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-secondary-container rounded-full flex items-center justify-center text-xs font-bold text-on-secondary-container">SM</div>
+          <div><div class="text-sm font-semibold text-on-surface">Sarah M.</div><div class="text-xs text-on-surface-variant">COO, Horizon Labs</div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-outline-variant/30 bento-hover">
+        <div class="flex gap-1 mb-4"><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i><i class="fa-solid fa-star text-yellow-400 text-sm"></i></div>
+        <p class="text-sm text-on-surface-variant leading-relaxed mb-5">"Switched from 4 different tools to just NexaOps. Team productivity jumped 40% in the first month. Incredible!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-tertiary-container rounded-full flex items-center justify-center text-xs font-bold text-on-tertiary-container">AK</div>
+          <div><div class="text-sm font-semibold text-on-surface">Alex K.</div><div class="text-xs text-on-surface-variant">CTO, Apex Ventures</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="section-fade py-20 px-8 max-w-7xl mx-auto">
+  <div class="text-center mb-14">
+    <div class="inline-flex items-center gap-2 bg-primary-container/40 text-on-primary-container px-4 py-1.5 rounded-full mb-4 text-xs font-semibold uppercase tracking-wider border border-primary/20">
+      <i class="fa-solid fa-tag text-xs"></i> Simple Pricing
+    </div>
+    <h2 class="text-4xl md:text-5xl font-extrabold text-on-surface mb-4">Plans that grow with you</h2>
+    <p class="text-lg text-on-surface-variant max-w-xl mx-auto">No hidden fees. Cancel anytime. Start free and scale as you need.</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6 items-start">
+    <!-- Free -->
+    <div class="bg-white p-8 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col h-full bento-hover">
+      <div class="mb-6">
+        <div class="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-seedling text-on-surface-variant text-xl"></i></div>
+        <h3 class="text-xl font-bold text-on-surface mb-1">Free</h3>
+        <div class="flex items-baseline gap-1"><span class="text-4xl font-extrabold text-on-surface">$0</span><span class="text-on-surface-variant text-sm">/month</span></div>
+        <p class="text-sm text-on-surface-variant mt-3">Perfect for solo founders and small startups exploring the platform.</p>
+      </div>
+      <ul class="space-y-3 mb-8 flex-grow">
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-primary text-xs w-4"></i>Up to 3 projects</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-primary text-xs w-4"></i>5 team members</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-primary text-xs w-4"></i>Basic analytics</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-primary text-xs w-4"></i>50 AI calls/month</li>
+        <li class="flex items-center gap-2 text-sm text-on-surface-variant/50"><i class="fa-solid fa-xmark text-xs w-4"></i>Priority support</li>
+        <li class="flex items-center gap-2 text-sm text-on-surface-variant/50"><i class="fa-solid fa-xmark text-xs w-4"></i>Custom integrations</li>
+      </ul>
+      <a href="{% url 'account_signup' %}" class="w-full py-3 rounded-xl border-2 border-primary text-primary font-semibold text-sm hover:bg-primary/5 transition-colors text-center block">Get Started Free</a>
+    </div>
+    <!-- Pro -->
+    <div class="pricing-popular text-white p-8 rounded-2xl shadow-2xl flex flex-col h-full relative md:-mt-4 md:mb-4">
+      <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-tertiary-container text-on-tertiary-container px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md border border-tertiary/20">⭐ Most Popular</div>
+      <div class="mb-6">
+        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-rocket text-white text-xl"></i></div>
+        <h3 class="text-xl font-bold mb-1">Pro</h3>
+        <div class="flex items-baseline gap-1"><span class="text-4xl font-extrabold">$29</span><span class="text-white/70 text-sm">/month</span></div>
+        <p class="text-sm text-white/75 mt-3">For growing teams that need the full power of NexaOps.</p>
+      </div>
+      <ul class="space-y-3 mb-8 flex-grow">
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>Unlimited projects</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>Unlimited members</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>Advanced analytics</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>500 AI calls/month</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>Priority support</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-white text-xs w-4"></i>Slack + Stripe integration</li>
+      </ul>
+      <a href="{% url 'account_signup' %}" class="w-full py-3 rounded-xl bg-white text-primary font-bold text-sm hover:shadow-lg hover:bg-white/90 transition-all text-center block">Start Pro Trial</a>
+    </div>
+    <!-- Enterprise -->
+    <div class="bg-white p-8 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col h-full bento-hover">
+      <div class="mb-6">
+        <div class="w-12 h-12 bg-on-surface rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-building-columns text-white text-xl"></i></div>
+        <h3 class="text-xl font-bold text-on-surface mb-1">Enterprise</h3>
+        <div class="flex items-baseline gap-1"><span class="text-4xl font-extrabold text-on-surface">$99</span><span class="text-on-surface-variant text-sm">/month</span></div>
+        <p class="text-sm text-on-surface-variant mt-3">For large organisations with complex, mission-critical needs.</p>
+      </div>
+      <ul class="space-y-3 mb-8 flex-grow">
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>Everything in Pro</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>Dedicated infrastructure</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>Custom API development</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>Unlimited AI calls</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>24/7 dedicated manager</li>
+        <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-secondary text-xs w-4"></i>SOC-2 compliance docs</li>
+      </ul>
+      <a href="{% url 'landing_contact' %}" class="w-full py-3 rounded-xl bg-secondary-container text-on-secondary-container font-semibold text-sm hover:bg-secondary-fixed transition-colors text-center block">Contact Sales</a>
+    </div>
+  </div>
+  <div class="mt-8 text-center">
+    <p class="text-sm text-on-surface-variant"><i class="fa-solid fa-lock text-primary mr-1"></i>All plans include SSL, daily backups, and GDPR compliance. <a href="#faq" class="text-primary font-medium hover:underline">Questions? See FAQ</a></p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section-fade py-20 bg-surface-container-lowest">
+  <div class="max-w-3xl mx-auto px-8">
+    <h2 class="text-4xl font-extrabold text-on-surface mb-3 text-center">Frequently Asked Questions</h2>
+    <p class="text-on-surface-variant text-center mb-10">Everything you need to know before getting started.</p>
+    <div class="space-y-3">
+      <details class="faq-accordion bg-surface-container-low rounded-2xl border border-outline-variant/30 cursor-pointer overflow-hidden">
+        <summary class="flex justify-between items-center p-5 font-semibold text-on-surface list-none">Can I start for free without a credit card?<i class="fa-solid fa-chevron-down faq-icon transition-transform duration-300 text-on-surface-variant text-sm"></i></summary>
+        <p class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">Yes! Our Free plan requires no credit card. Use NexaOps with up to 3 projects and 5 team members forever at zero cost.</p>
+      </details>
+      <details class="faq-accordion bg-surface-container-low rounded-2xl border border-outline-variant/30 cursor-pointer overflow-hidden">
+        <summary class="flex justify-between items-center p-5 font-semibold text-on-surface list-none">How does the AI work and how many calls do I get?<i class="fa-solid fa-chevron-down faq-icon transition-transform duration-300 text-on-surface-variant text-sm"></i></summary>
+        <p class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">NexaOps uses GPT-based AI to power 9 tools. Free plans: 50 calls/month. Pro: 500/month. Enterprise: unlimited.</p>
+      </details>
+      <details class="faq-accordion bg-surface-container-low rounded-2xl border border-outline-variant/30 cursor-pointer overflow-hidden">
+        <summary class="flex justify-between items-center p-5 font-semibold text-on-surface list-none">Is my data secure and private?<i class="fa-solid fa-chevron-down faq-icon transition-transform duration-300 text-on-surface-variant text-sm"></i></summary>
+        <p class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">We are SOC-2 compliant, use end-to-end encryption, and your data is never used to train AI models.</p>
+      </details>
+      <details class="faq-accordion bg-surface-container-low rounded-2xl border border-outline-variant/30 cursor-pointer overflow-hidden">
+        <summary class="flex justify-between items-center p-5 font-semibold text-on-surface list-none">Can I change my plan at any time?<i class="fa-solid fa-chevron-down faq-icon transition-transform duration-300 text-on-surface-variant text-sm"></i></summary>
+        <p class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">Absolutely. Upgrades take effect immediately; downgrades apply at the end of your billing cycle. No lock-in contracts.</p>
+      </details>
+      <details class="faq-accordion bg-surface-container-low rounded-2xl border border-outline-variant/30 cursor-pointer overflow-hidden">
+        <summary class="flex justify-between items-center p-5 font-semibold text-on-surface list-none">What integrations are available?<i class="fa-solid fa-chevron-down faq-icon transition-transform duration-300 text-on-surface-variant text-sm"></i></summary>
+        <p class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">NexaOps integrates with Slack, Stripe, Google (SSO), and provides a REST API + webhooks for any custom tool.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="section-fade py-20 px-8 max-w-7xl mx-auto">
+  <div class="bg-primary rounded-3xl p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
+    <div class="absolute top-0 right-0 -translate-y-1/3 translate-x-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/4 w-72 h-72 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="relative z-10">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-6 mx-auto"><i class="fa-solid fa-rocket text-white text-2xl"></i></div>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-5 leading-tight">Ready to illuminate your operations?</h2>
+      <p class="text-lg text-white/80 mb-10 max-w-xl mx-auto leading-relaxed">Join 12,000+ teams that use NexaOps to manage projects, automate tasks, and accelerate growth with AI.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="{% url 'account_signup' %}" class="bg-white text-primary px-8 py-3.5 rounded-xl font-bold text-base shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all active:scale-95">Start Free Trial — No Card Needed</a>
+        <a href="{% url 'landing_contact' %}" class="bg-transparent border-2 border-white text-white px-8 py-3.5 rounded-xl font-semibold text-base hover:bg-white/10 transition-all active:scale-95">Talk to Sales</a>
+      </div>
+      <p class="text-white/60 text-sm mt-6"><i class="fa-solid fa-shield-halved mr-1"></i>SOC-2 compliant · GDPR ready · 99.9% uptime</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-surface-container-low border-t border-outline-variant/30">
+  <div class="max-w-7xl mx-auto px-8 py-12">
+    <div class="grid md:grid-cols-4 gap-8 mb-10">
+      <div class="md:col-span-1">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-white text-base" style="font-variation-settings:'FILL' 1">lightbulb</span></div>
+          <span class="text-lg font-bold text-on-surface">Nexa<span class="text-primary">Ops</span></span>
+        </div>
+        <p class="text-sm text-on-surface-variant leading-relaxed">AI-powered operations platform for modern teams. Build, track, and grow — smarter.</p>
+      </div>
+      <div>
+        <h5 class="text-xs font-bold uppercase tracking-widest text-on-surface mb-4">Product</h5>
+        <ul class="space-y-2">
+          <li><a href="#features" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Features</a></li>
+          <li><a href="#ai-tools" class="text-sm text-on-surface-variant hover:text-primary transition-colors">AI Tools</a></li>
+          <li><a href="#pricing" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Pricing</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="text-xs font-bold uppercase tracking-widest text-on-surface mb-4">Company</h5>
+        <ul class="space-y-2">
+          <li><a href="{% url 'landing_about' %}" class="text-sm text-on-surface-variant hover:text-primary transition-colors">About Us</a></li>
+          <li><a href="{% url 'landing_contact' %}" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Contact</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Careers</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="text-xs font-bold uppercase tracking-widest text-on-surface mb-4">Legal</h5>
+        <ul class="space-y-2">
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Terms of Service</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">GDPR</a></li>
+          <li><a href="#" class="text-sm text-on-surface-variant hover:text-primary transition-colors">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-outline-variant/30 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-sm text-on-surface-variant">© 2026 NexaOps. All rights reserved.</p>
+      <div class="flex items-center gap-4">
+        <a href="#" class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-brands fa-twitter text-sm"></i></a>
+        <a href="#" class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-brands fa-linkedin text-sm"></i></a>
+        <a href="#" class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-brands fa-github text-sm"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.section-fade').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
